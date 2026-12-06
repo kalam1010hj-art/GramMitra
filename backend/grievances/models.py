@@ -1,5 +1,16 @@
 from django.db import models
 from django.conf import settings
+import uuid
+
+def generate_grievance_id():
+    run = True
+    while(run):
+        reference_id = f"GRV-{uuid.uuid4().hex[:10].upper()}"
+        if not Grievance.objects.filter(reference_id=reference_id).exists():
+            return reference_id
+        
+
+    
 
 
 class Grievance(models.Model):
@@ -31,6 +42,15 @@ class Grievance(models.Model):
         on_delete=models.CASCADE,
         related_name="grievances"
     )
+    
+
+    reference_id = models.CharField(
+    max_length=14,
+    unique=True,
+    default=generate_grievance_id,
+    editable=False
+    
+)
 
     # Complaint information
     title = models.CharField(max_length=200)
@@ -44,7 +64,8 @@ class Grievance(models.Model):
 
     location = models.CharField(
         max_length=255,
-        blank=True
+        blank=True,
+        
     )
 
     image = models.ImageField(

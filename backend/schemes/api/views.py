@@ -1,18 +1,39 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from django.db.models import Q
 from .permisions import IsAdminorReadonly
 from rest_framework.permissions import IsAuthenticated
 from .serializers import SchemeSerializer
 from ..models import GovernmentScheme
+from .pagination import SchemesPagination
+
+
 
 
 class SchemeView(APIView):
     permission_classes = [IsAdminorReadonly]
     def get(self,request):
+
+        category = request.query_params.get("category")
+        search   = request.query_params.get("search")
         schemes = GovernmentScheme.objects.all()
-        serializer = SchemeSerializer(schemes,many=True)
-        print(request.user)
-        return Response(serializer.data)
+        if category:
+            schemes = schemes.filter(category=category)
+        if search:
+            schemes = schemes.filter(Q(name__icontains = search) | Q(description__icontains = search))
+
+        
+
+
+
+
+        
+
+        paginator = SchemesPagination()
+        page = paginator.paginate_queryset(schemes,request)
+        serializer = SchemeSerializer(page,many=True)
+        
+        return paginator.get_paginated_response(serializer.data)
 
     def post(self,request):
         serializer = SchemeSerializer(data = request.data)

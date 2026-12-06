@@ -36,6 +36,8 @@ class GovernmentScheme(models.Model):
         blank=True
     )
 
+    video_id = models.CharField(max_length=100,blank=True,null=True)
+
     start_date = models.DateTimeField( 
         null=True,
         blank=True

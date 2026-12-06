@@ -1,49 +1,94 @@
-/* ==============================
+/* =====================================
    PAGE
-============================== */
+===================================== */
 
 .page {
+  --primary: #15803d;
+  --primary-dark: #166534;
+  --primary-light: #f0fdf4;
+  --text-dark: #172b21;
+  --text-muted: #64748b;
+  --border: #e1e9e4;
+
   min-height: 100vh;
   background: #f8faf9;
-  color: #172b24;
+  color: var(--text-dark);
 }
 
-/* ==============================
+.page,
+.page * {
+  box-sizing: border-box;
+}
+
+.page button,
+.page input {
+  font-family: inherit;
+}
+
+.page button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page a {
+  text-decoration: none;
+}
+
+/* =====================================
    HERO SECTION
-============================== */
+===================================== */
 
 .hero {
   position: relative;
   overflow: hidden;
-
   background: linear-gradient(
-    125deg,
-    #064e3b 0%,
-    #065f46 48%,
-    #15803d 100%
+    115deg,
+    #f0fdf4 0%,
+    #e7f7ec 55%,
+    #d5f1df 100%
   );
-
-  color: white;
+  border-bottom: 1px solid #dcebe0;
 }
 
 .heroInner {
   position: relative;
-  z-index: 2;
-
-  max-width: 1200px;
-  margin: auto;
-
-  min-height: 330px;
-  padding: 55px 24px;
+  z-index: 1;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 40px;
+
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 64px 32px;
 }
 
 .heroContent {
-  max-width: 670px;
+  flex: 1;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.heroDecorationOne {
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  right: -140px;
+  top: -180px;
+  border: 45px solid rgba(21, 128, 61, 0.05);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.heroDecorationTwo {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  bottom: -200px;
+  left: -100px;
+  border-radius: 50%;
+  background: rgba(21, 128, 61, 0.05);
+  pointer-events: none;
 }
 
 .heroBadge {
@@ -52,61 +97,55 @@
   gap: 9px;
 
   padding: 8px 14px;
+  margin-bottom: 20px;
 
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-
+  background: #ffffff;
+  color: var(--primary-dark);
+  border: 1px solid #cce8d4;
   border-radius: 30px;
 
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.4px;
-
-  margin-bottom: 22px;
 }
 
 .liveDot {
   width: 8px;
   height: 8px;
-
+  background: #22c55e;
   border-radius: 50%;
-  background: #86efac;
-
-  box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.12);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.13);
 }
 
-.hero h1 {
-  font-size: clamp(32px, 4.5vw, 50px);
-  font-weight: 800;
-
-  letter-spacing: -1.5px;
-  line-height: 1.15;
-
+.heroContent h1 {
   margin: 0 0 18px;
+  font-size: clamp(32px, 5vw, 54px);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  color: #143524;
 }
 
-.hero h1 span {
-  color: #bbf7d0;
+.heroContent h1 span {
+  color: var(--primary);
 }
 
 .heroContent > p {
-  font-size: 15px;
+  max-width: 650px;
+  margin: 0;
+
+  color: #52675a;
+  font-size: 16px;
   line-height: 1.85;
-
-  color: #d1fae5;
-
-  max-width: 560px;
 }
 
-/* ==============================
-   HERO STATS
-============================== */
+/* =====================================
+   HERO STATISTICS
+===================================== */
 
 .heroStats {
   display: flex;
   align-items: center;
-  gap: 28px;
-
+  gap: 24px;
   margin-top: 30px;
 }
 
@@ -117,58 +156,58 @@
 }
 
 .statIcon {
-  width: 43px;
-  height: 43px;
-
   display: flex;
   align-items: center;
   justify-content: center;
 
-  background: rgba(255, 255, 255, 0.1);
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
 
+  border: 1px solid #d1e9d9;
   border-radius: 12px;
-  color: #bbf7d0;
+  background: #ffffff;
+  color: var(--primary);
 }
 
-.stat > div:last-child {
+.statText {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
-.stat strong {
-  font-size: 21px;
+.statText strong {
+  color: #14532d;
+  font-size: 25px;
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.1;
 }
 
-.stat span {
-  font-size: 11px;
-  color: #d1fae5;
+.statText span {
+  color: #64776a;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .statDivider {
   width: 1px;
-  height: 35px;
-
-  background: rgba(255, 255, 255, 0.2);
+  height: 42px;
+  background: #cde0d3;
 }
 
-/* ==============================
+/* =====================================
    HERO VISUAL
-============================== */
+===================================== */
 
 .heroVisual {
   position: relative;
-
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 270px;
-  height: 220px;
-
   flex-shrink: 0;
+  width: 280px;
+  height: 230px;
 }
 
 .heroIcon {
@@ -179,23 +218,23 @@
   width: 175px;
   height: 175px;
 
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--primary);
+  border: 1px solid #d0e9d8;
   border-radius: 40px;
 
-  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 45px rgba(21, 128, 61, 0.1);
+  transform: rotate(-7deg);
+}
 
-  border: 1px solid rgba(255, 255, 255, 0.15);
-
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12);
-
-  transform: rotate(-8deg);
-
-  color: #bbf7d0;
+.heroIcon svg {
+  transform: rotate(7deg);
 }
 
 .floatingBadge {
   position: absolute;
-  bottom: 0;
   right: 0;
+  bottom: 15px;
 
   display: flex;
   align-items: center;
@@ -203,97 +242,62 @@
 
   padding: 12px 16px;
 
-  background: white;
-  color: #166534;
-
-  border-radius: 12px;
+  background: #ffffff;
+  color: var(--primary-dark);
+  border: 1px solid #dcebe0;
+  border-radius: 10px;
 
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 25px rgba(20, 83, 45, 0.08);
 }
 
-/* ==============================
-   HERO BACKGROUND
-============================== */
-
-.heroDecorationOne,
-.heroDecorationTwo {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.heroDecorationOne {
-  width: 350px;
-  height: 350px;
-
-  right: -90px;
-  top: -180px;
-
-  background: rgba(255, 255, 255, 0.035);
-}
-
-.heroDecorationTwo {
-  width: 250px;
-  height: 250px;
-
-  left: 30%;
-  bottom: -190px;
-
-  background: rgba(255, 255, 255, 0.035);
-}
-
-/* ==============================
+/* =====================================
    MAIN CONTENT
-============================== */
+===================================== */
 
 .main {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
-
-  padding: 50px 24px 80px;
+  padding: 42px 32px 60px;
 }
-
-/* ==============================
-   SECTION HEADER
-============================== */
 
 .contentHeader {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
+  scroll-margin-top: 95px;
+}
 
-  margin-bottom: 28px;
+.sectionTitle {
+  min-width: 0;
 }
 
 .eyebrow {
   display: block;
+  margin-bottom: 8px;
 
-  color: #15803d;
+  color: var(--primary);
 
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-
-  margin-bottom: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
 }
 
 .sectionTitle h2 {
-  font-size: clamp(25px, 3vw, 32px);
-  font-weight: 800;
+  margin: 0 0 9px;
 
-  color: #122c22;
-
+  color: var(--text-dark);
+  font-size: 30px;
+  font-weight: 750;
   letter-spacing: -0.7px;
-
-  margin: 0 0 10px;
 }
 
 .sectionTitle p {
-  color: #64748b;
+  margin: 0;
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -305,34 +309,31 @@
 
   padding: 10px 15px;
 
-  background: #ecfdf5;
-  color: #166534;
-
-  border: 1px solid #bbf7d0;
-
+  background: #ffffff;
+  border: 1px solid var(--border);
   border-radius: 9px;
 
-  font-size: 12px;
-  font-weight: 700;
-
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
-/* ==============================
+/* =====================================
    SEARCH SECTION
-============================== */
+===================================== */
 
 .searchSection {
-  background: white;
+  width: 100%;
+  margin: 28px 0;
+}
 
-  padding: 18px;
-
-  border: 1px solid #e5eae7;
-  border-radius: 14px;
-
-  margin-bottom: 28px;
-
-  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.018);
+.searchForm {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
 }
 
 .searchWrapper {
@@ -340,49 +341,49 @@
   align-items: center;
   gap: 12px;
 
-  width: 100%;
-  min-height: 52px;
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0 17px;
 
-  padding: 0 16px;
+  background: #ffffff;
+  border: 1px solid #dce5df;
+  border-radius: 11px;
 
-  background: #f8faf9;
-
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-
-  transition: 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .searchWrapper:focus-within {
   border-color: #16a34a;
-
-  box-shadow: 0 0 0 3px
-    rgba(22, 163, 74, 0.08);
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.08);
 }
 
-.searchWrapper > svg {
-  color: #94a3b8;
+.searchIcon {
+  color: #718078;
   flex-shrink: 0;
 }
 
 .searchWrapper input {
-  flex: 1;
-
   width: 100%;
   min-width: 0;
+  padding: 15px 0;
 
   background: transparent;
   border: none;
   outline: none;
 
-  font-family: inherit;
-  font-size: 14px;
-
-  color: #172b24;
+  color: var(--text-dark);
+  font-size: 15px;
 }
 
 .searchWrapper input::placeholder {
   color: #94a3b8;
+}
+
+.searchWrapper input::-webkit-search-cancel-button {
+  display: none;
 }
 
 .clearSearch {
@@ -390,125 +391,203 @@
   align-items: center;
   justify-content: center;
 
-  width: 30px;
-  height: 30px;
-
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
 
-  background: #e2e8f0;
-
+  background: #f1f5f3;
   border: none;
-  border-radius: 50%;
-
+  border-radius: 8px;
   color: #64748b;
 
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .clearSearch:hover {
   background: #dcfce7;
-  color: #166534;
+  color: var(--primary-dark);
 }
 
-/* ==============================
+.searchButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  min-height: 54px;
+  padding: 0 28px;
+
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 11px;
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 650;
+
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.searchButton:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.searchButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   SEARCH RESULTS
+===================================== */
+
+.searchResults {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 15px;
+  padding: 12px 16px;
+
+  background: #f0fdf4;
+  border: 1px solid #ccebd5;
+  border-radius: 10px;
+}
+
+.searchResults p {
+  min-width: 0;
+  margin: 0;
+
+  color: var(--primary-dark);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.clearFilterButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  min-height: 40px;
+  padding: 8px 12px;
+
+  background: #ffffff;
+  color: var(--primary-dark);
+  border: 1px solid #c1e4cc;
+  border-radius: 7px;
+
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clearFilterButton:hover {
+  background: #dcfce7;
+}
+
+/* =====================================
    NOTICE GRID
-============================== */
+===================================== */
+
+.resultsContainer {
+  min-width: 0;
+}
 
 .noticeGrid {
   display: grid;
-
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
-
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
 }
 
-/* ==============================
+/* =====================================
    NOTICE CARD
-============================== */
+===================================== */
 
 .noticeCard {
-  position: relative;
-
   display: flex;
   flex-direction: column;
 
+  position: relative;
   min-width: 0;
-  min-height: 265px;
-
-  padding: 25px;
-
-  background: white;
-
-  border: 1px solid #e5eae7;
-  border-radius: 15px;
-
   overflow: hidden;
 
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+
+  padding: 23px;
+
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.025);
+
   transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .noticeCard:hover {
-  transform: translateY(-4px);
-
-  border-color: #bbf7d0;
-
-  box-shadow:
-    0 12px 35px rgba(15, 50, 30, 0.07);
+  transform: translateY(-3px);
+  border-color: #b5d9bf;
+  box-shadow: 0 10px 25px rgba(20, 83, 45, 0.07);
 }
 
-/* ==============================
-   IMPORTANT NOTICE
-============================== */
-
 .importantCard {
-  border-left: 3px solid #ef4444;
+  border-color: #f4c9c9;
+  border-top: 3px solid #dc2626;
 }
 
 .importantRibbon {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-
   align-self: flex-start;
+  gap: 6px;
 
   margin-bottom: 15px;
+  padding: 5px 9px;
 
-  font-size: 11px;
+  background: #fff1f2;
+  color: #be123c;
+  border-radius: 5px;
+
+  font-size: 10px;
   font-weight: 700;
-
-  color: #dc2626;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
-
-/* ==============================
-   CARD HEADER
-============================== */
 
 .cardTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   flex-wrap: wrap;
   gap: 10px;
 
-  margin-bottom: 17px;
+  margin-bottom: 18px;
 }
+
+/* =====================================
+   CATEGORY BADGES
+===================================== */
 
 .categoryBadge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 
-  padding: 7px 10px;
+  padding: 6px 9px;
 
-  border-radius: 7px;
-
+  border-radius: 6px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .green {
@@ -516,14 +595,14 @@
   color: #166534;
 }
 
-.blue {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-
 .purple {
   background: #f3e8ff;
   color: #7e22ce;
+}
+
+.blue {
+  background: #dbeafe;
+  color: #1d4ed8;
 }
 
 .orange {
@@ -533,60 +612,57 @@
 
 .red {
   background: #fee2e2;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .cardDate {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 
-  color: #94a3b8;
-
+  color: #78877e;
   font-size: 11px;
-  font-weight: 500;
+  white-space: nowrap;
 }
 
-/* ==============================
+/* =====================================
    CARD BODY
-============================== */
+===================================== */
 
 .cardBody {
   flex: 1;
+  min-width: 0;
 }
 
 .cardBody h3 {
+  margin: 0 0 12px;
+
+  color: var(--text-dark);
   font-size: 18px;
-  font-weight: 750;
-
-  line-height: 1.45;
-  color: #122c22;
-
-  margin: 0 0 11px;
+  font-weight: 700;
+  line-height: 1.5;
 
   overflow-wrap: anywhere;
 }
 
 .cardBody p {
-  font-size: 13px;
-  line-height: 1.8;
-
-  color: #64748b;
-
-  margin: 0;
-
   display: -webkit-box;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
 
   overflow: hidden;
   overflow-wrap: anywhere;
+
+  margin: 0;
+
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.8;
 }
 
-/* ==============================
+/* =====================================
    CARD FOOTER
-============================== */
+===================================== */
 
 .cardFooter {
   display: flex;
@@ -594,10 +670,10 @@
   justify-content: space-between;
   gap: 12px;
 
-  border-top: 1px solid #f1f5f2;
-
-  margin-top: 23px;
   padding-top: 17px;
+  margin-top: 22px;
+
+  border-top: 1px solid #edf2ee;
 }
 
 .readMore {
@@ -605,19 +681,21 @@
   align-items: center;
   gap: 7px;
 
-  color: #15803d;
+  min-height: 40px;
 
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 650;
 
-  text-decoration: none;
-
-  transition: gap 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .readMore:hover {
-  gap: 11px;
-  color: #166534;
+  color: #14532d;
+}
+
+.readMore svg {
+  flex-shrink: 0;
 }
 
 .attachmentButton {
@@ -625,199 +703,346 @@
   align-items: center;
   justify-content: center;
 
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
 
   background: #f0fdf4;
-  color: #15803d;
-
-  border-radius: 8px;
-
-  transition: 0.2s;
+  color: var(--primary);
+  border: 1px solid #d8efdf;
+  border-radius: 9px;
 }
 
 .attachmentButton:hover {
   background: #dcfce7;
 }
 
-/* ==============================
-   EMPTY STATE
-============================== */
+/* =====================================
+   PAGINATION
+===================================== */
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 20px 24px;
+  margin: 30px 0;
+
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.paginationButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-width: 135px;
+  min-height: 46px;
+  padding: 11px 19px;
+
+  background: #ffffff;
+  color: var(--primary);
+  border: 1px solid #b7d8c0;
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: 650;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.paginationButton:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.paginationButton:disabled {
+  background: #f7f8f7;
+  color: #a3ada6;
+  border-color: #e3e8e4;
+  cursor: not-allowed;
+}
+
+.paginationInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+
+  text-align: center;
+}
+
+.paginationInfo strong {
+  color: var(--primary-dark);
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.paginationInfo span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.paginationInfo small {
+  color: #849087;
+  font-size: 11px;
+}
+
+/* =====================================
+   LOADING, ERROR AND EMPTY STATES
+===================================== */
+
+.loadingState,
+.errorState,
 .emptyState {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
 
+  min-height: 330px;
+  padding: 35px 24px;
+
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 15px;
   text-align: center;
-
-  padding: 75px 20px;
-
-  background: white;
-
-  border: 1px dashed #cbd5e1;
-  border-radius: 16px;
 }
 
-.emptyIcon {
-  width: 75px;
-  height: 75px;
+.loadingState h3,
+.errorState h3,
+.emptyState h3 {
+  margin: 0 0 10px;
 
+  color: var(--text-dark);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.loadingState p,
+.errorState p,
+.emptyState p {
+  max-width: 440px;
+  margin: 0;
+
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================
+   LOADING SPINNER
+===================================== */
+
+.spinner {
+  color: var(--primary);
+  margin-bottom: 22px;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================
+   ERROR AND EMPTY ICONS
+===================================== */
+
+.errorIcon,
+.emptyIcon {
   display: flex;
   align-items: center;
   justify-content: center;
 
+  width: 76px;
+  height: 76px;
+
+  margin-bottom: 22px;
   border-radius: 50%;
+}
 
+.errorIcon {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.emptyIcon {
   background: #f0fdf4;
-  color: #15803d;
-
-  margin-bottom: 20px;
+  color: var(--primary);
 }
 
-.emptyState h3 {
-  font-size: 21px;
-  color: #172b24;
-  margin-bottom: 10px;
-}
-
-.emptyState p {
-  max-width: 400px;
-
-  font-size: 14px;
-  line-height: 1.8;
-
-  color: #64748b;
-}
-
+.retryButton,
 .resetButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 
-  padding: 11px 20px;
-  margin-top: 20px;
+  min-height: 44px;
+  margin-top: 23px;
+  padding: 11px 22px;
 
-  background: #166534;
-  color: white;
-
-  border: none;
+  color: #ffffff;
+  background: var(--primary);
+  border: 1px solid var(--primary);
   border-radius: 9px;
 
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 650;
   cursor: pointer;
+
+  transition: background 0.2s ease;
 }
 
-/* ==============================
+.retryButton:hover,
+.resetButton:hover {
+  background: var(--primary-dark);
+}
+
+/* =====================================
    BOTTOM INFO BANNER
-============================== */
+===================================== */
 
 .infoBanner {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 
   padding: 24px;
-  margin-top: 45px;
+  margin-top: 35px;
 
-  background: #ecfdf5;
-
-  border: 1px solid #bbf7d0;
-  border-radius: 15px;
+  background: #edf9f0;
+  border: 1px solid #d0e9d7;
+  border-radius: 13px;
 }
 
 .infoIcon {
-  width: 52px;
-  height: 52px;
-
   display: flex;
   align-items: center;
   justify-content: center;
 
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
 
-  background: #d1fae5;
-  color: #15803d;
-
-  border-radius: 13px;
+  background: #ffffff;
+  color: var(--primary);
+  border-radius: 12px;
+  border: 1px solid #d2e8d8;
 }
 
 .infoText {
   flex: 1;
+  min-width: 0;
 }
 
 .infoText h3 {
-  font-size: 15px;
-  font-weight: 750;
+  margin: 0 0 7px;
 
-  margin: 0 0 6px;
-
-  color: #14532d;
+  color: var(--primary-dark);
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .infoText p {
-  font-size: 12px;
-  line-height: 1.7;
+  margin: 0;
 
-  color: #64748b;
+  color: #607569;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .homeLink {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
 
-  padding: 11px 15px;
+  min-height: 44px;
+  padding: 11px 17px;
 
-  background: white;
+  background: #ffffff;
+  border: 1px solid #c9e2d0;
+  border-radius: 8px;
 
-  border: 1px solid #bbf7d0;
-  border-radius: 9px;
-
-  color: #166534;
-
-  font-size: 12px;
-  font-weight: 700;
-
-  text-decoration: none;
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 650;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .homeLink:hover {
   background: #dcfce7;
 }
 
-/* ==============================
-   TABLET
-============================== */
+/* =====================================
+   ACCESSIBILITY
+===================================== */
 
-@media (max-width: 900px) {
+.page button:focus-visible,
+.page a:focus-visible {
+  outline: 3px solid #86efac;
+  outline-offset: 3px;
+}
+
+/* =====================================
+   TABLETS
+===================================== */
+
+@media (max-width: 1024px) {
+  .noticeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .heroInner {
+    padding: 50px 26px;
+    gap: 24px;
+  }
+
   .heroVisual {
-    width: 190px;
+    width: 220px;
+    height: 210px;
   }
 
   .heroIcon {
-    width: 145px;
-    height: 145px;
+    width: 150px;
+    height: 150px;
   }
 
-  .heroIcon svg {
-    width: 55px;
+  .main {
+    padding: 35px 26px 45px;
   }
 
-  .heroInner {
-    gap: 25px;
+  .heroStats {
+    gap: 17px;
   }
 }
 
-/* ==============================
-   MOBILE
-============================== */
+/* =====================================
+   MOBILE DEVICES
+===================================== */
 
-@media (max-width: 700px) {
+@media (max-width: 600px) {
+  /* Hero */
+
   .heroInner {
-    min-height: auto;
-    padding: 42px 20px;
+    padding: 32px 18px;
   }
 
   .heroVisual {
@@ -828,8 +1053,15 @@
     max-width: 100%;
   }
 
-  .hero h1 {
-    font-size: 34px;
+  .heroBadge {
+    margin-bottom: 16px;
+    font-size: 10px;
+    padding: 7px 11px;
+  }
+
+  .heroContent h1 {
+    margin-bottom: 13px;
+    font-size: 32px;
     letter-spacing: -1px;
   }
 
@@ -838,145 +1070,378 @@
     line-height: 1.8;
   }
 
-  .heroBadge {
-    font-size: 10px;
-    margin-bottom: 18px;
-  }
+  /* Hero statistics */
 
   .heroStats {
-    gap: 20px;
-    margin-top: 25px;
+    gap: 13px;
+    margin-top: 23px;
+  }
+
+  .stat {
+    flex: 1;
+    gap: 8px;
   }
 
   .statIcon {
-    width: 38px;
-    height: 38px;
+    width: 37px;
+    height: 37px;
+    border-radius: 9px;
   }
 
   .statIcon svg {
-    width: 17px;
+    width: 18px;
+    height: 18px;
   }
 
-  .stat strong {
-    font-size: 18px;
+  .statText strong {
+    font-size: 21px;
   }
 
-  .stat span {
+  .statText span {
     font-size: 10px;
+    line-height: 1.4;
   }
+
+  .statDivider {
+    height: 35px;
+  }
+
+  /* Main content */
 
   .main {
-    padding: 35px 16px 60px;
+    padding: 26px 15px 35px;
   }
 
   .contentHeader {
+    flex-wrap: wrap;
     align-items: flex-start;
-    flex-direction: column;
-    gap: 15px;
+    gap: 12px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1px;
   }
 
   .sectionTitle h2 {
-    font-size: 26px;
+    font-size: 25px;
+    margin-bottom: 7px;
   }
 
   .sectionTitle p {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .noticeCount {
-    padding: 8px 12px;
+    padding: 8px 11px;
+    font-size: 11px;
   }
 
+  .noticeCount svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* Search */
+
   .searchSection {
-    padding: 12px;
-    margin-bottom: 20px;
+    margin: 19px 0 22px;
+  }
+
+  .searchForm {
+    gap: 8px;
   }
 
   .searchWrapper {
-    min-height: 48px;
-    padding: 0 12px;
+    min-height: 49px;
+    padding: 0 11px;
+    gap: 8px;
+    border-radius: 9px;
   }
 
   .searchWrapper input {
-    font-size: 14px;
+    font-size: 16px;
+    padding: 12px 0;
   }
 
-  /* Single-column cards */
+  .searchIcon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .clearSearch {
+    width: 34px;
+    height: 40px;
+  }
+
+  .searchButton {
+    min-height: 49px;
+    padding: 0 16px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+
+  .searchButton svg {
+    display: none;
+  }
+
+  .searchResults {
+    padding: 11px;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .searchResults p {
+    font-size: 12px;
+  }
+
+  .clearFilterButton {
+    font-size: 11px;
+  }
+
+  /* Notice cards */
 
   .noticeGrid {
-    grid-template-columns: 1fr;
-    gap: 15px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
   .noticeCard {
-    min-height: auto;
-    padding: 20px;
+    padding: 18px;
     border-radius: 12px;
   }
 
-  .cardBody h3 {
-    font-size: 16px;
+  .noticeCard:hover {
+    transform: none;
   }
 
-  .cardBody p {
-    font-size: 12px;
+  .cardTop {
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .categoryBadge {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+
+  .categoryBadge svg {
+    width: 13px;
+    height: 13px;
   }
 
   .cardDate {
     font-size: 10px;
   }
 
-  .infoBanner {
-    align-items: flex-start;
-    flex-direction: column;
-
-    gap: 15px;
-
-    margin-top: 30px;
-    padding: 20px;
-  }
-
-  .infoIcon {
-    width: 45px;
-    height: 45px;
-  }
-
-  .homeLink {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-/* ==============================
-   SMALL MOBILE
-============================== */
-
-@media (max-width: 380px) {
-  .hero h1 {
-    font-size: 30px;
-  }
-
-  .heroStats {
-    gap: 12px;
-  }
-
-  .stat {
-    gap: 8px;
-  }
-
-  .statDivider {
-    height: 30px;
-  }
-
-  .noticeCard {
-    padding: 17px;
-  }
-
-  .cardTop {
-    align-items: flex-start;
+  .cardDate svg {
+    width: 12px;
+    height: 12px;
   }
 
   .cardBody h3 {
+    font-size: 16px;
+    margin-bottom: 9px;
+  }
+
+  .cardBody p {
+    font-size: 13px;
+    line-height: 1.75;
+    -webkit-line-clamp: 3;
+  }
+
+  .cardFooter {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  .readMore {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .attachmentButton {
+    width: 44px;
+    height: 44px;
+  }
+
+  .importantRibbon {
+    margin-bottom: 12px;
+    font-size: 9px;
+  }
+
+  /* Pagination */
+
+  .pagination {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    padding: 15px;
+    margin: 22px 0;
+    border-radius: 12px;
+  }
+
+  .paginationInfo {
+    grid-row: 1;
+    grid-column: 1 / -1;
+
+    padding: 0 0 14px;
+    border-bottom: 1px solid #edf2ee;
+  }
+
+  .paginationInfo strong {
     font-size: 15px;
+  }
+
+  .paginationInfo span {
+    font-size: 11px;
+  }
+
+  .paginationInfo small {
+    font-size: 10px;
+  }
+
+  .paginationButton {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  /* Loading, error and empty states */
+
+  .loadingState,
+  .errorState,
+  .emptyState {
+    min-height: 280px;
+    padding: 28px 17px;
+    border-radius: 12px;
+  }
+
+  .loadingState h3,
+  .errorState h3,
+  .emptyState h3 {
+    font-size: 18px;
+  }
+
+  .loadingState p,
+  .errorState p,
+  .emptyState p {
+    font-size: 13px;
+  }
+
+  .emptyIcon,
+  .errorIcon {
+    width: 65px;
+    height: 65px;
+    margin-bottom: 17px;
+  }
+
+  /* Bottom banner */
+
+  .infoBanner {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    align-items: start;
+    gap: 13px;
+
+    padding: 17px;
+    margin-top: 24px;
+    border-radius: 11px;
+  }
+
+  .infoIcon {
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+  }
+
+  .infoIcon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .infoText h3 {
+    font-size: 14px;
+  }
+
+  .infoText p {
+    font-size: 12px;
+  }
+
+  .homeLink {
+    grid-column: 1 / -1;
+    width: 100%;
+    font-size: 12px;
+  }
+}
+
+/* =====================================
+   SMALL MOBILE DEVICES
+===================================== */
+
+@media (max-width: 360px) {
+  .main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .heroInner {
+    padding: 28px 14px;
+  }
+
+  .heroContent h1 {
+    font-size: 28px;
+  }
+
+  .heroStats {
+    gap: 9px;
+  }
+
+  .stat {
+    gap: 6px;
+  }
+
+  .statText span {
+    font-size: 9px;
+  }
+
+  .statIcon {
+    width: 33px;
+    height: 33px;
+  }
+
+  .searchButton {
+    padding: 0 12px;
+  }
+
+  .searchWrapper {
+    padding: 0 9px;
+    gap: 6px;
+  }
+
+  .noticeCard {
+    padding: 15px;
+  }
+
+  .paginationButton {
+    font-size: 12px;
+  }
+}
+
+/* =====================================
+   REDUCED MOTION
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    scroll-behavior: auto;
+    transition: none;
+  }
+
+  .spinner {
+    animation: none;
   }
 }

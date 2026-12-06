@@ -1,5 +1,5 @@
 import axios from "axios";
-
+const URL = import.meta.env.VITE_API_URL
 // Set VITE_GRIEVANCE_POST_URL in your frontend .env to your actual Django POST URL.
 // Example: VITE_GRIEVANCE_POST_URL=http://127.0.0.1:8000/grievances/
 const GRIEVANCE_POST_URL =
@@ -34,8 +34,10 @@ export function getGrievancePostError(error) {
   const details = error?.response?.data;
 
   if (status === 401) return "Please log in again to submit a grievance.";
-  if (status === 403) return "Your account does not have permission to submit grievances.";
-  if (status === 404) return "Grievance API not found. Check VITE_GRIEVANCE_POST_URL.";
+  if (status === 403)
+    return "Your account does not have permission to submit grievances.";
+  if (status === 404)
+    return "Grievance API not found. Check VITE_GRIEVANCE_POST_URL.";
   if (status === 413) return "The attached image is too large for the server.";
   if (status >= 500) return "Server error. Please try again in a moment.";
 
@@ -43,10 +45,13 @@ export function getGrievancePostError(error) {
   if (Array.isArray(details)) return details.map(String).join(" ");
   if (details && typeof details === "object") {
     const detail = details.detail || details.non_field_errors;
-    if (detail) return Array.isArray(detail) ? detail.join(" ") : String(detail);
+    if (detail)
+      return Array.isArray(detail) ? detail.join(" ") : String(detail);
 
     const messages = Object.entries(details).map(([field, value]) => {
-      const description = Array.isArray(value) ? value.join(" ") : String(value);
+      const description = Array.isArray(value)
+        ? value.join(" ")
+        : String(value);
       return `${field.replaceAll("_", " ")}: ${description}`;
     });
     if (messages.length) return messages.join(" | ");
@@ -57,3 +62,4 @@ export function getGrievancePostError(error) {
   }
   return error?.message || "Unable to submit your grievance. Please try again.";
 }
+

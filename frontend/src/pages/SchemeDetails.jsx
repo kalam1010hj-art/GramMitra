@@ -14,7 +14,9 @@ import {
   WifiOff,
   ShieldAlert,
   SearchX,
+  PlayCircle
 } from "lucide-react";
+
 
 import { Link, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -31,11 +33,14 @@ function SchemeDetails() {
   const [error, setError] = useState(null);
 
   // Convert comma-separated string into an array
-  function splitStringToList(string) {
-    return string
-      ? string.split(",").map((item) => item.trim()).filter(Boolean)
-      : [];
-  }
+  function splitStringToList(text) {
+    if (!text) return [];
+
+    return text
+        .split(/\r?\n/)
+        .map(item => item.trim())
+        .filter(Boolean);
+}
 
   // Fetch scheme details
   useEffect(() => {
@@ -46,6 +51,7 @@ function SchemeDetails() {
     getSchemeDetails(id)
       .then((response) => {
         setScheme(response.data);
+        console.log("scheme data",response.data)
       })
       .catch((error) => {
         console.log(error);
@@ -242,6 +248,52 @@ function SchemeDetails() {
 
               <p className={styles.bodyText}>{scheme.description}</p>
             </section>
+           {/* Scheme Video */}
+{scheme.video_id && (
+  <section className={styles.section}>
+
+    <div className={styles.sectionHeading}>
+      <div className={styles.sectionIcon}>
+        <PlayCircle size={20} />
+      </div>
+
+      <div>
+        <h2>Understand this scheme</h2>
+        <p>Watch the video to learn more about this scheme.</p>
+      </div>
+    </div>
+
+    <div className={styles.videoContainer}>
+      <iframe
+        className={styles.videoFrame}
+        src={`https://www.youtube-nocookie.com/embed/${scheme.video_id}`}
+        title={`${scheme.name} - Scheme Explanation`}
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+    </div>
+
+    <div className={styles.videoFooter}>
+      <p>
+        Watch this video to understand the scheme, its benefits,
+        eligibility and application process.
+      </p>
+
+      <a
+        href={`https://www.youtube.com/watch?v=${scheme.video_id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.youtubeLink}
+      >
+        Watch on YouTube
+        <ExternalLink size={15} />
+      </a>
+    </div>
+
+  </section>
+)}
 
             {/* Benefits */}
             <section className={styles.section}>

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+
 import {
   Megaphone,
   Search,
@@ -6,7 +7,6 @@ import {
   ExternalLink,
   ArrowUpRight,
   FileText,
-  Download,
   Bell,
   AlertCircle,
   Droplets,
@@ -14,15 +14,20 @@ import {
   Calendar,
   X,
   ChevronRight,
+  ChevronLeft,
   Sparkles,
+  RefreshCw,
+  WifiOff,
+  LoaderCircle,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
 import styles from "../modules/Notices.module.css";
 import { getNotices } from "../services/notices";
-// Sample data - replace with Django API data later
 
-
+// =====================================
+// CATEGORY CONFIGURATION
+// =====================================
 
 const categoryConfig = {
   GENERAL: {
@@ -52,6 +57,10 @@ const categoryConfig = {
   },
 };
 
+// =====================================
+// DATE FORMATTER
+// =====================================
+
 function formatDate(dateString) {
   if (!dateString) return "";
 
@@ -62,9 +71,9 @@ function formatDate(dateString) {
   });
 }
 
-// ==============================
-// NOTICE CARD COMPONENT
-// ==============================
+// =====================================
+// NOTICE CARD
+// =====================================
 
 function NoticeCard({ notice }) {
   const config =
@@ -87,9 +96,7 @@ function NoticeCard({ notice }) {
 
       <div className={styles.cardTop}>
         <span
-          className={`${styles.categoryBadge} ${
-            styles[config.color]
-          }`}
+          className={`${styles.categoryBadge} ${styles[config.color]}`}
         >
           <Icon size={14} />
           {config.label}
@@ -97,13 +104,12 @@ function NoticeCard({ notice }) {
 
         <span className={styles.cardDate}>
           <CalendarDays size={14} />
-          {formatDate(notice.created_at)}
+          {formatDate(notice.created_at || notice.published_at)}
         </span>
       </div>
 
       <div className={styles.cardBody}>
         <h3>{notice.title}</h3>
-
         <p>{notice.description}</p>
       </div>
 
@@ -125,7 +131,7 @@ function NoticeCard({ notice }) {
             title="View Attachment"
             aria-label={`View attachment for ${notice.title}`}
           >
-            <ExternalLink size={16} />
+            <ExternalLink size={17} />
           </a>
         )}
       </div>
@@ -133,74 +139,127 @@ function NoticeCard({ notice }) {
   );
 }
 
-// ==============================
+// =====================================
 // MAIN NOTICES PAGE
-// ==============================
+// =====================================
 
 function Notices() {
   const [search, setSearch] = useState("");
+  const [activeSearch, setActiveSearch] = useState("");
+  const [notices, setNotices] = useState([]);
 
-  const [notices,setNotices] = useState([])
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Search by title and description
+  const [paginationData, setPaginationData] = useState({
+    next: null,
+    previous: null,
+    count: 0,
+  });
 
-  const filteredNotices = useMemo(() => {
-    const query = search.trim().toLowerCase();
+  const [currentPage, setCurrentPage] = useState(1);
 
-    return notices
-      .filter((notice) => {
-        return (
-          notice.title.toLowerCase().includes(query) ||
-          notice.description.toLowerCase().includes(query)
+  const contentRef = useRef(null);
+  const requestIdRef = useRef(0);
+
+  // =====================================
+  // FETCH NOTICES
+  // =====================================
+
+  function fetchNotices(url, searchValue, page = 1) {
+    const requestId = ++requestIdRef.current;
+
+    setIsLoading(true);
+    setError("");
+
+    getNotices(url, searchValue)
+      .then((response) => {
+        if (requestId !== requestIdRef.current) return;
+
+        const data = response.data;
+
+        setNotices(data.results);
+
+        setPaginationData({
+          next: data.next,
+          previous: data.previous,
+          count: data.count,
+        });
+
+        setCurrentPage(page);
+      })
+      .catch((error) => {
+        if (requestId !== requestIdRef.current) return;
+
+        setError(
+          error.response?.data?.detail ||
+            "Unable to retrieve notices. Please try again."
         );
       })
-      .sort((a, b) => {
-        // Important notices first
-
-        if (a.is_important !== b.is_important) {
-          return (
-            Number(b.is_important) -
-            Number(a.is_important)
-          );
+      .finally(() => {
+        if (requestId === requestIdRef.current) {
+          setIsLoading(false);
         }
-
-        // Latest notices first
-
-        return (
-          new Date(b.created_at) -
-          new Date(a.created_at)
-        );
       });
-  }, [notices, search]);
+  }
+
+  // =====================================
+  // INITIAL REQUEST
+  // =====================================
+
+  useEffect(() => {
+    fetchNotices(undefined, undefined);
+
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, []);
+
+  // =====================================
+  // SEARCH HANDLERS
+  // =====================================
+
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    const query = search.trim();
+
+    setActiveSearch(query);
+
+    fetchNotices(undefined, query || undefined, 1);
+  }
+
+  function clearSearch() {
+    setSearch("");
+    setActiveSearch("");
+
+    fetchNotices(undefined, undefined, 1);
+  }
+
+  // =====================================
+  // PAGINATION HANDLER
+  // =====================================
+
+  function handlePagination(url, page) {
+    if (!url || isLoading) return;
+
+    fetchNotices(url, undefined, page);
+
+    contentRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
 
   const importantCount = notices.filter(
     (notice) => notice.is_important
   ).length;
 
-  const clearSearch = () => {
-    setSearch("");
-  };
-
-
-  // This useEffect is used to retrive data from the server.
-
-  useEffect(()=>{
-    getNotices()
-    .then((response)=>{
-     console.log("Notices in Notice page",response.data)
-     setNotices(response.data)
-    })
-    .catch((error)=>{
-      console.log(error.message)
-    })
-  },[])
-
   return (
     <div className={styles.page}>
-
-      {/* ==========================
+      {/* =====================================
           HERO SECTION
-      ========================== */}
+      ===================================== */}
 
       <section className={styles.hero}>
         <div className={styles.heroDecorationOne}></div>
@@ -208,7 +267,6 @@ function Notices() {
 
         <div className={styles.heroInner}>
           <div className={styles.heroContent}>
-
             <div className={styles.heroBadge}>
               <span className={styles.liveDot}></span>
               Official Village Updates
@@ -225,15 +283,23 @@ function Notices() {
             </p>
 
             <div className={styles.heroStats}>
-
               <div className={styles.stat}>
                 <div className={styles.statIcon}>
-                  <FileText size={20} />
+                  <FileText size={21} />
                 </div>
 
-                <div>
-                  <strong>{notices.length}</strong>
-                  <span>Total Notices</span>
+                <div className={styles.statText}>
+                  <strong>
+                    {isLoading || error
+                      ? "—"
+                      : paginationData.count}
+                  </strong>
+
+                  <span>
+                    {activeSearch
+                      ? "Matching Notices"
+                      : "Total Notices"}
+                  </span>
                 </div>
               </div>
 
@@ -241,46 +307,43 @@ function Notices() {
 
               <div className={styles.stat}>
                 <div className={styles.statIcon}>
-                  <Megaphone size={20} />
+                  <Megaphone size={21} />
                 </div>
 
-                <div>
-                  <strong>{importantCount}</strong>
-                  <span>Important Updates</span>
+                <div className={styles.statText}>
+                  <strong>
+                    {isLoading || error ? "—" : importantCount}
+                  </strong>
+
+                  <span>Important on This Page</span>
                 </div>
               </div>
-
             </div>
           </div>
 
           <div className={styles.heroVisual}>
-
             <div className={styles.heroIcon}>
-              <Megaphone
-                size={70}
-                strokeWidth={1.3}
-              />
+              <Megaphone size={76} strokeWidth={1.4} />
             </div>
 
             <div className={styles.floatingBadge}>
               <Bell size={16} />
               Stay Informed
             </div>
-
           </div>
         </div>
       </section>
 
-      {/* ==========================
+      {/* =====================================
           MAIN CONTENT
-      ========================== */}
+      ===================================== */}
 
       <main className={styles.main}>
-
-        <div className={styles.contentHeader}>
-
+        <div
+          className={styles.contentHeader}
+          ref={contentRef}
+        >
           <div className={styles.sectionTitle}>
-
             <span className={styles.eyebrow}>
               COMMUNITY ANNOUNCEMENTS
             </span>
@@ -291,105 +354,226 @@ function Notices() {
               Browse important information and announcements
               from your Gram Panchayat.
             </p>
-
           </div>
 
-          <div className={styles.noticeCount}>
-            <FileText size={17} />
-            {filteredNotices.length} Notices
-          </div>
-
+          {!isLoading && !error && (
+            <div className={styles.noticeCount}>
+              <FileText size={17} />
+              {paginationData.count} Notices
+            </div>
+          )}
         </div>
 
-        {/* ==========================
+        {/* =====================================
             SEARCH SECTION
-        ========================== */}
+        ===================================== */}
 
         <div className={styles.searchSection}>
-
-          <div className={styles.searchWrapper}>
-
-            <Search size={20} />
-
-            <input
-              type="search"
-              placeholder="Search notices, announcements..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search notices"
-            />
-
-            {search && (
-              <button
-                type="button"
-                className={styles.clearSearch}
-                onClick={clearSearch}
-                aria-label="Clear search"
-              >
-                <X size={17} />
-              </button>
-            )}
-
-          </div>
-
-        </div>
-
-        {/* ==========================
-            NOTICE CARDS
-        ========================== */}
-
-        {filteredNotices.length > 0 ? (
-
-          <div className={styles.noticeGrid}>
-
-            {filteredNotices.map((notice) => (
-              <NoticeCard
-                key={notice.id}
-                notice={notice}
+          <form
+            className={styles.searchForm}
+            onSubmit={handleSubmit}
+          >
+            <div className={styles.searchWrapper}>
+              <Search
+                size={21}
+                className={styles.searchIcon}
               />
-            ))}
 
-          </div>
+              <input
+                type="search"
+                placeholder="Search notices..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search notices"
+                autoComplete="off"
+              />
 
-        ) : (
-
-          <div className={styles.emptyState}>
-
-            <div className={styles.emptyIcon}>
-              <Search size={32} />
+              {(search || activeSearch) && (
+                <button
+                  type="button"
+                  className={styles.clearSearch}
+                  onClick={clearSearch}
+                  aria-label="Clear search"
+                >
+                  <X size={18} />
+                </button>
+              )}
             </div>
 
-            <h3>No Notices Found</h3>
+            <button
+              type="submit"
+              className={styles.searchButton}
+              disabled={isLoading}
+            >
+              <Search size={18} />
+              <span>Search</span>
+            </button>
+          </form>
 
-            <p>
-              {search
-                ? "No notices match your search. Try a different keyword."
-                : "There are no notices available at the moment."}
-            </p>
+          {activeSearch && !isLoading && !error && (
+            <div className={styles.searchResults}>
+              <p>
+                <strong>{paginationData.count}</strong>{" "}
+                results for <strong>"{activeSearch}"</strong>
+              </p>
 
-            {search && (
               <button
                 type="button"
+                className={styles.clearFilterButton}
                 onClick={clearSearch}
-                className={styles.resetButton}
               >
-                Clear Search
-                <ChevronRight size={17} />
+                <X size={15} />
+                Clear search
               </button>
-            )}
+            </div>
+          )}
+        </div>
 
-          </div>
+        {/* =====================================
+            LOADING, ERROR AND NOTICE CARDS
+        ===================================== */}
 
+        <div
+          className={styles.resultsContainer}
+          aria-live="polite"
+          aria-busy={isLoading}
+        >
+          {isLoading ? (
+            <div className={styles.loadingState}>
+              <LoaderCircle
+                size={38}
+                className={styles.spinner}
+              />
+
+              <h3>Loading Notices</h3>
+
+              <p>Retrieving the latest village updates...</p>
+            </div>
+          ) : error ? (
+            <div className={styles.errorState}>
+              <div className={styles.errorIcon}>
+                <WifiOff size={32} />
+              </div>
+
+              <h3>Unable to Load Notices</h3>
+
+              <p>{error}</p>
+
+              <button
+                type="button"
+                className={styles.retryButton}
+                onClick={() =>
+                  fetchNotices(
+                    undefined,
+                    activeSearch || undefined,
+                    1
+                  )
+                }
+              >
+                <RefreshCw size={17} />
+                Try Again
+              </button>
+            </div>
+          ) : notices.length > 0 ? (
+            <div className={styles.noticeGrid}>
+              {notices.map((notice) => (
+                <NoticeCard
+                  key={notice.id}
+                  notice={notice}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className={styles.emptyState}>
+              <div className={styles.emptyIcon}>
+                <Search size={34} />
+              </div>
+
+              <h3>No Notices Found</h3>
+
+              <p>
+                {activeSearch
+                  ? `No notices match "${activeSearch}". Try a different keyword.`
+                  : "There are no notices available at the moment."}
+              </p>
+
+              {activeSearch && (
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  className={styles.resetButton}
+                >
+                  Clear Search
+                  <ChevronRight size={17} />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* =====================================
+            PAGINATION
+        ===================================== */}
+
+        {!error && paginationData.count > 0 && (
+          <section
+            className={styles.pagination}
+            aria-label="Notice pagination"
+          >
+            <button
+              type="button"
+              className={styles.paginationButton}
+              disabled={
+                !paginationData.previous || isLoading
+              }
+              onClick={() =>
+                handlePagination(
+                  paginationData.previous,
+                  currentPage - 1
+                )
+              }
+            >
+              <ChevronLeft size={19} />
+              Previous
+            </button>
+
+            <div className={styles.paginationInfo}>
+              <strong>Page {currentPage}</strong>
+
+              <span>
+                {notices.length} notices on this page
+              </span>
+
+              <small>
+                {paginationData.count} total{" "}
+                {activeSearch ? "results" : "notices"}
+              </small>
+            </div>
+
+            <button
+              type="button"
+              className={styles.paginationButton}
+              disabled={!paginationData.next || isLoading}
+              onClick={() =>
+                handlePagination(
+                  paginationData.next,
+                  currentPage + 1
+                )
+              }
+            >
+              Next
+              <ChevronRight size={19} />
+            </button>
+          </section>
         )}
 
-        {/* ==========================
-            BOTTOM INFO
-        ========================== */}
+        {/* =====================================
+            BOTTOM INFORMATION
+        ===================================== */}
 
         <div className={styles.infoBanner}>
-
           <div className={styles.infoIcon}>
-            <Bell size={24} />
+            <Bell size={25} />
           </div>
 
           <div className={styles.infoText}>
@@ -405,9 +589,7 @@ function Notices() {
             Back to Home
             <ArrowUpRight size={17} />
           </Link>
-
         </div>
-
       </main>
     </div>
   );

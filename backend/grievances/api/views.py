@@ -1,3 +1,4 @@
+from django.db.models import Q
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.exceptions import PermissionDenied
@@ -6,21 +7,40 @@ from ..models import Grievance,GrievanceUpdates
 from django.shortcuts import get_object_or_404
 from .serializers import GrievanceSerializer,GrievanceUpdateSerializer,GrievanceDetailsSerializer
 from .permission import IsAdminOrReadOnly,GrievancePermissions,GrievanceUpdatePermissions
-
+from .pagination import grievnacePagination
 class GrievanceView(APIView):
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get(self,request):
         grievances = Grievance.objects.all()
-        serializer = GrievanceSerializer(grievances,many = True)
-        return Response(serializer.data)
+        search = request.query_params.get("search","").strip()
+        category = request.query_params.get("category")
+        paginator = grievnacePagination()
+
+        
+        #search
+
+        if search:
+           
+            query = Q(title__icontains=search)|Q(category__icontains = search)|Q(reference_id = search)
+
+            grievances = grievances.filter(query)
+        if category:
+            grievances = grievances.filter(category=category)
+        grievances = grievances.order_by("-created_at", "-id")
+        page = paginator.paginate_queryset(grievances,request)
+        serializer = GrievanceSerializer(page,many = True)
+        return paginator.get_paginated_response(serializer.data)
 
     def post(self,request):
         serializer = GrievanceSerializer(data=request.data)
-        print(request.data)
+        user = request.user
+        print(user)
         if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
+            print(serializer.validated_data)
+            serializer.save(user=user)
+            
+            return Response(serializer.data,status=201)
         return Response(serializer.errors,status=400)
     
 

@@ -9,9 +9,15 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class GrievanceSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Grievance
         fields = "__all__"
+        extra_kwargs = {
+            "user":{"read_only":True}
+        }
+
+    
 
 class GrievanceUpdateSerializer(serializers.ModelSerializer):
     class Meta:

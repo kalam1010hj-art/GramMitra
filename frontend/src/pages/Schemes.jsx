@@ -4,297 +4,367 @@ import {
   ShieldAlert,
   SearchX,
   WifiOff,
-  ArrowLeft,
-  SlidersHorizontal
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  Search,
+  RotateCcw
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
-
+import Loading from "../components/Loading";
 import SchemeCard from "../components/SchemeCard";
-// import schemesData from "../data/schemesData";
 import getSchemes from "../services/scheme";
 import { useEffect, useState } from "react";
 import styles from "../modules/Schemes.module.css";
-import Loading from "../components/Loading";
 
 function Schemes() {
 
+  const [isLoading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-let [schemesData,SetSchemeData] = useState([])
-let [isLoading,SetLoading] = useState(true)
-let [error,setError] = useState(null)
-let[filtered,SetFilter] = useState("ALL")
-let filteredSchemeData = []
-console.log("Schemes rendered and category selected is: ",filtered)
-console.log("filtered_data",filteredSchemeData)
-if(filtered === "ALL"){
-  filteredSchemeData = schemesData
-  console.log("filtered_data",filteredSchemeData)
-}else{
-  filteredSchemeData = schemesData.filter((scheme)=>scheme.category == filtered)
-}
+  const [paginationData, setPaginationData] = useState({
+    count: 0,
+    previous: null,
+    next: null
+  });
 
-const errorMessages = {
-    400: {
-      icon: AlertCircle,
-      title: "Invalid Request",
-      message: "The request could not be processed. Please try again.",
-    },
+  const [schemesData, setSchemeData] = useState([]);
 
-    401: {
-      icon: ShieldAlert,
-      title: "Authentication Required",
-      message: "Please log in to access this information.",
-    },
+  const [formData, setFormData] = useState({
+    category: "",
+    search: ""
+  });
 
-    403: {
-      icon: ShieldAlert,
-      title: "Access Denied",
-      message: "You don't have permission to access this information.",
-    },
+  function handleChange(e) {
+    const { name, value } = e.target;
 
-    404: {
-      icon: SearchX,
-      title: "Scheme Not Found",
-      message:
-        "The scheme you're looking for doesn't exist or may have been removed.",
-    },
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  }
 
-    500: {
-      icon: AlertCircle,
-      title: "Internal Server Error",
-      message:
-        "Something went wrong on our server. Please try again later.",
-    },
+  function fetchSchemes(category = "", search = "", url) {
 
-    NETWORK_ERROR: {
-      icon: WifiOff,
-      title: "Connection Failed",
-      message:
-        "Unable to connect to the server. Check your internet connection and try again.",
-    },
-    REQUEST_ERROR: {
-  icon: AlertCircle,
-  title: "Request Failed",
-  message: "Something went wrong while preparing your request.",
-}
-  };
+    setLoading(true);
+    setError("");
 
-const activeSchemes = schemesData.filter(
-(scheme) => scheme.is_active
-).length;
-useEffect(()=>{
-  SetLoading(true)
-  setError(null)
-  getSchemes()
-  .then((response)=>{
-   SetSchemeData(response.data)
-  })
-  .catch((error)=>{
-   
-    if(error.response){
-      // server responsed with an http response error
-      setError(error.response.status)
-    }else if(error.request){
-      // request sent but no response received
-      setError("NETWORK_ERROR")
-    }else{
-      // error while configuring the request
-      setError("REQUEST_ERROR")
-    }
-  })
-  .finally(()=>{
-    SetLoading(false)
-  })
-},[])
+    getSchemes(category, search, url)
+      .then((response) => {
+        const data = response.data;
 
-if(isLoading){
-  return <Loading/>
-}
-if (error) {
-    const errorContent = errorMessages[error] || {
-      icon: AlertCircle,
-      title: "Something Went Wrong",
-      message:
-        "We couldn't load the scheme details. Please try again later.",
-    };
+        setSchemeData(data.results);
 
-    const ErrorIcon = errorContent.icon;
-console.log("Filtered Data:",filtered)
-    return (
-      <main className={styles.page}>
-        <div className={styles.container}>
-          <div className={styles.errorContainer}>
-            <div className={styles.errorIcon}>
-              <ErrorIcon size={34} />
-            </div>
+        setPaginationData({
+          count: data.count,
+          next: data.next,
+          previous: data.previous
+        });
+      })
+      .catch((error) => {
 
-            <span className={styles.errorLabel}>
-              ERROR {typeof error === "number" ? error : ""}
-            </span>
+        if (error.response) {
 
-            <h1>{errorContent.title}</h1>
+          if (error.response.status === 403) {
+            setError("You do not have permission to access these schemes.");
+          } else if (error.response.status === 429) {
+            setError("Too many requests. Please try again shortly.");
+          } else if (error.response.status >= 500) {
+            setError("The server is currently unavailable. Please try again later.");
+          } else {
+            setError(`Unable to load schemes. Error ${error.response.status}.`);
+          }
 
-            <p>{errorContent.message}</p>
+        } else if (error.request) {
+          setError("Unable to connect to the server. Check your internet connection.");
+        } else {
+          setError("Something went wrong. Please try again.");
+        }
 
-            <div className={styles.errorActions}>
-              <button
-                className={styles.retryButton}
-                onClick={() => window.location.reload()}
-              >
-                Try Again
-              </button>
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }
 
-              <Link to="/schemes" className={styles.backButton}>
-                <ArrowLeft size={17} />
-                Back to Schemes
-              </Link>
-            </div>
-          </div>
-        </div>
-      </main>
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    fetchSchemes(
+      formData.category,
+      formData.search.trim()
     );
   }
-return ( <main className={styles.page}>
 
+  function handleReset() {
+    setFormData({
+      category: "",
+      search: ""
+    });
 
-  {/* Hero Section */}
-  <section className={styles.hero}>
+    fetchSchemes();
+  }
 
-    <div className={styles.heroContent}>
+  useEffect(() => {
+    fetchSchemes();
+  }, []);
 
-      <div className={styles.eyebrow}>
-        <Landmark size={15} />
-        <span>GOVERNMENT INITIATIVES</span>
-      </div>
+  return (
+    <main className={styles.page}>
 
-      <h1>
-        Government Schemes
-        <span> Made Accessible.</span>
-      </h1>
+      {/* Hero Section */}
 
-      <p className={styles.heroDescription}>
-        Discover government welfare schemes, understand their
-        benefits, check eligibility and find the support you
-        deserve.
-      </p>
+      <section className={styles.hero}>
 
-      <div className={styles.heroStats}>
+        <div className={styles.heroContent}>
 
-        <div className={styles.stat}>
-          <span className={styles.statNumber}>
-            {schemesData.length}
-          </span>
-          <span className={styles.statLabel}>
-            Total Schemes
-          </span>
+          <div className={styles.eyebrow}>
+            <Landmark size={16} />
+            <span>GOVERNMENT INITIATIVES</span>
+          </div>
+
+          <h1>
+            Government Schemes
+            <span> Made Accessible.</span>
+          </h1>
+
+          <p className={styles.heroDescription}>
+            Discover government welfare schemes, understand
+            their benefits, check eligibility and find the
+            support you deserve.
+          </p>
+
         </div>
 
-        <div className={styles.statDivider}></div>
+        <div className={styles.heroDecoration}>
+          <div className={styles.heroIcon}>
+            <Landmark size={64} strokeWidth={1.2} />
+          </div>
 
-        <div className={styles.stat}>
-          <span className={styles.statNumber}>
-            {activeSchemes}
-          </span>
-          <span className={styles.statLabel}>
-            Active Schemes
-          </span>
+          <div className={styles.decorationCircle}></div>
         </div>
 
-      </div>
-
-    </div>
-
-    <div className={styles.heroDecoration}>
-      <div className={styles.heroIcon}>
-        <Landmark size={64} strokeWidth={1.2} />
-      </div>
-
-      <div className={styles.decorationCircle}></div>
-    </div>
-
-  </section>
-
-  {/* Schemes Section */}
-  <section className={styles.schemesSection}>
-
-    <div className={styles.sectionHeader}>
-
-      <div>
-        <span className={styles.sectionEyebrow}>
-          EXPLORE BENEFITS
-        </span>
-
-        <h2>Government Welfare Schemes</h2>
-
-        <p>
-          Explore government schemes and discover their benefits.
-        </p>
-      </div>
-
-      <div className={styles.resultCount}>
-        {filteredSchemeData.length} Schemes Available
-      </div>
-      
-    </div>
-
-  <div className={styles.filterContainer}>
-
-  <div className={styles.filterLabel}>
-    <SlidersHorizontal size={18} />
-    <span>Filter Schemes</span>
-  </div>
-
-  <div className={styles.selectWrapper}>
-
-    <select
-      className={styles.categorySelect}
-      value={filtered}
-      onChange={(e) => SetFilter(e.target.value)}
-    >
-      <option value="ALL">All Categories</option>
-      <option value="EDUCATION">Education</option>
-      <option value="AGRICULTURE">Agriculture</option>
-      <option value="HEALTH">Health</option>
-      <option value="HOUSING">Housing</option>
-      <option value="PENSION">Pension</option>
-      <option value="WOMEN">Women</option>
-      <option value="STUDENT">Student</option>
-      <option value="OTHER">Other</option>
-    </select>
-
-  </div>
-
-  <div className={styles.filteredCount}>
-    Showing <strong>{filteredSchemeData.length}</strong> of{" "}
-    <strong>{schemesData.length}</strong> schemes
-  </div>
-
-</div>
-
-    {/* Scheme Cards */}
- {
- schemesData.length>0 ?   <div className={styles.schemeGrid}>
-
-      {filteredSchemeData.map((scheme) => (
-        <SchemeCard
-          key={scheme.id}
-          scheme={scheme}
-        />
-      ))}
-
-    </div>:
-    <div>
-      <h3>NO Schemes Available currently </h3>
-    </div>
-    }
-
-  </section>
-
-</main>
+      </section>
 
 
-);
+      {/* Filtering Section */}
+
+      <section className={styles.filterSection}>
+
+        <div className={styles.filterHeading}>
+          <SlidersHorizontal size={19} />
+          <h2>Find a Scheme</h2>
+        </div>
+
+        <form
+          className={styles.filtering_container}
+          onSubmit={handleSubmit}
+        >
+
+          <div className={styles.category}>
+
+            <label htmlFor="category">Category</label>
+
+            <select
+              id="category"
+              name="category"
+              value={formData.category}
+              onChange={handleChange}
+            >
+              <option value="">All Categories</option>
+              <option value="AGRICULTURE">Agriculture</option>
+              <option value="PENSION">Pension</option>
+              <option value="EMPLOYMENT">Employment</option>
+              <option value="EDUCATION">Education</option>
+              <option value="STUDENT">Student</option>
+              <option value="WOMAN">Women Welfare</option>
+              <option value="HOUSING">Housing</option>
+              <option value="HEALTH">Health</option>
+              <option value="OTHER">Other</option>
+            </select>
+
+          </div>
+
+          <div className={styles.search}>
+
+            <label htmlFor="search">Search Schemes</label>
+
+            <div className={styles.searchInput}>
+
+              <Search size={18} />
+
+              <input
+                id="search"
+                type="text"
+                name="search"
+                placeholder="Search by scheme name..."
+                value={formData.search}
+                onChange={handleChange}
+              />
+
+            </div>
+
+          </div>
+
+          <div className={styles.filterActions}>
+
+            <button
+              type="submit"
+              className={styles.formBtn}
+              disabled={isLoading}
+            >
+              <Search size={17} />
+              Search
+            </button>
+
+            <button
+              type="button"
+              className={styles.resetBtn}
+              onClick={handleReset}
+              disabled={isLoading}
+            >
+              <RotateCcw size={17} />
+              Reset
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+
+      {/* Schemes Section */}
+
+      <section
+        className={styles.schemesSection}
+        aria-busy={isLoading}
+      >
+
+        {isLoading ? (
+
+          <div className={styles.loadingContainer}>
+            <Loading />
+          </div>
+
+        ) : error ? (
+
+          /* Error State */
+
+          <div className={styles.errorState} role="alert">
+
+            <div className={styles.errorIcon}>
+              <AlertCircle size={32} />
+            </div>
+
+            <h3>Unable to load schemes</h3>
+
+            <p>{error}</p>
+
+          </div>
+
+        ) : (
+
+          <>
+
+            <div className={styles.resultsHeader}>
+
+              <h2>Available Schemes</h2>
+
+              <span className={styles.resultCount}>
+                {paginationData.count} schemes found
+              </span>
+
+            </div>
+
+            {schemesData.length > 0 ? (
+
+              <div className={styles.schemeGrid}>
+
+                {schemesData.map((scheme) => (
+                  <SchemeCard
+                    key={scheme.id}
+                    scheme={scheme}
+                  />
+                ))}
+
+              </div>
+
+            ) : (
+
+              /* Empty State */
+
+              <div className={styles.emptyState}>
+
+                <div className={styles.emptyIcon}>
+                  <SearchX size={36} />
+                </div>
+
+                <h3>No schemes found</h3>
+
+                <p>
+                  Try searching with a different keyword
+                  or selecting another category.
+                </p>
+
+                <button
+                  className={styles.resetBtn}
+                  onClick={handleReset}
+                >
+                  <RotateCcw size={16} />
+                  Clear Filters
+                </button>
+
+              </div>
+
+            )}
+
+            {/* Pagination */}
+
+            {(paginationData.previous || paginationData.next) && (
+
+              <nav
+                className={styles.pagination}
+                aria-label="Scheme pagination"
+              >
+
+                <button
+                  disabled={!paginationData.previous}
+                  onClick={() =>
+                    fetchSchemes("", "", paginationData.previous)
+                  }
+                >
+                  <ChevronLeft size={19} />
+                  Previous
+                </button>
+
+                <span className={styles.paginationInfo}>
+                  {schemesData.length} of {paginationData.count}
+                  {" "}schemes
+                </span>
+
+                <button
+                  disabled={!paginationData.next}
+                  onClick={() =>
+                    fetchSchemes("", "", paginationData.next)
+                  }
+                >
+                  Next
+                  <ChevronRight size={19} />
+                </button>
+
+              </nav>
+
+            )}
+
+          </>
+
+        )}
+
+      </section>
+
+    </main>
+  );
 }
 
 export default Schemes;

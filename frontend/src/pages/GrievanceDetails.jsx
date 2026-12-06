@@ -283,7 +283,7 @@ export default function GrievanceDetails() {
   const currentStatus =
     apiStatus === "PENDING" && assignedTo ? "ASSIGNED" : apiStatus;
   const status = STATUS[currentStatus] ?? STATUS.PENDING;
-  const complaintId = `GM-${String(grievance.id).padStart(4, "0")}`;
+  const complaintId = grievance.reference_id
   const category = CATEGORY_LABELS[grievance.category] ?? grievance.category ?? "Other";
 
 
