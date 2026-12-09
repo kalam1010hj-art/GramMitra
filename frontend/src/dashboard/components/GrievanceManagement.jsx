@@ -23,14 +23,12 @@ function GrievanceManagement({
 }) {
   const [manageData, setManagingData] = useState({
     priority: "",
-    status: "",
     assigned_to_id: "",
   });
   console.log("ManageData", manageData);
   useEffect(() => {
     setManagingData({
       priority: grievance.priority ?? "",
-      status: grievance.status ?? "",
       assigned_to_id: grievance.assigned_to?.id ?? "",
     });
   }, [grievance]);
@@ -46,14 +44,12 @@ function GrievanceManagement({
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmitting) return;
     setSubmitStatus(false)
     setError("")
    
     const payload = {};
 
-    if (manageData.status !== grievance.status) {
-      payload.status = manageData.status;
-    }
 
     if (manageData.priority !== grievance.priority) {
       payload.priority = manageData.priority;
@@ -112,26 +108,7 @@ function GrievanceManagement({
     <span>{error}</span>
   </section>
 )}
-      <div>
-        
-        <label htmlFor="status">Status</label>
 
-        <select
-          name="status"
-          id="status"
-          value={manageData.status}
-          onChange={handleOnChange}
-          required
-        >
-          <option value="" disabled>
-            Select status
-          </option>
-          <option value="PENDING">Pending</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="RESOLVED">Resolved</option>
-          <option value="REJECTED">Rejected</option>
-        </select>
-      </div>
 
       <div>
         <label htmlFor="priority">Priority</label>

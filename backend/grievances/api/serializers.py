@@ -14,15 +14,42 @@ class GrievanceSerializer(serializers.ModelSerializer):
         model = Grievance
         fields = "__all__"
         extra_kwargs = {
-            "user":{"read_only":True}
+            "user":{"read_only":True},
+            "status":{"read_only":True},
+            "priority":{"read_only":True},
+            "assigned_to":{"read_only":True},
+            "resolution_note":{"read_only":True},
+            "resolved_at":{"read_only":True}
         }
 
     
 
 class GrievanceUpdateSerializer(serializers.ModelSerializer):
+    new_status = serializers.ChoiceField(choices=Grievance.Status.choices)
+    message = serializers.CharField(max_length=1000, allow_blank=False)
+    updated_by_name = serializers.CharField(source="updated_by.full_name", read_only=True, default=None)
+
     class Meta:
         model = GrievanceUpdates
-        fields ="__all__"
+        fields = "__all__"
+        read_only_fields = ["id", "grievance", "old_status", "updated_by", "created_at"]
+
+
+class GrievanceManagementWriteSerializer(serializers.ModelSerializer):
+    assigned_to = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.filter(role__in=["official", "admin"]),
+        required=False, allow_null=True
+    )
+
+    class Meta:
+        model = Grievance
+        fields = ["priority", "assigned_to"]
+
+    def to_internal_value(self, data):
+        invalid = set(data) - set(self.fields)
+        if invalid:
+            raise serializers.ValidationError({field: "This field cannot be changed here." for field in invalid})
+        return super().to_internal_value(data)
 
 class GrievanceDetailsSerializer(serializers.ModelSerializer):
     updates = GrievanceUpdateSerializer(many=True,read_only = True)
@@ -36,8 +63,9 @@ class GrievanceDetailsSerializer(serializers.ModelSerializer):
 # This serializer is used for retriving grievance data including user's information and assigned user information instead of returning `IDs`
 
 class ManageGrievanceSerializer(serializers.ModelSerializer):
-    user = UserSerializer()
-    assigned_to = UserSerializer()
+    user = UserSerializer(read_only=True)
+    assigned_to = UserSerializer(read_only=True)
+    updates = GrievanceUpdateSerializer(many=True, read_only=True)
     class Meta:
         model = Grievance
         fields ="__all__"

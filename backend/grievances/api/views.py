@@ -1,3 +1,5 @@
+from django.db import transaction
+from django.utils import timezone
 from django.db.models import Q,Count
 
 from rest_framework.response import Response
@@ -6,7 +8,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated,IsAuthenticatedOrReadOnly
 from ..models import Grievance,GrievanceUpdates
 from django.shortcuts import get_object_or_404
-from .serializers import GrievanceSerializer,GrievanceUpdateSerializer,GrievanceDetailsSerializer,ManageGrievanceSerializer,UserSerializer
+from .serializers import GrievanceSerializer,GrievanceUpdateSerializer,GrievanceDetailsSerializer,ManageGrievanceSerializer,UserSerializer,GrievanceManagementWriteSerializer
 from .permission import GrievancePermissions,GrievanceUpdatePermissions,ManageGrievancePermissions
 from .pagination import grievnacePagination
 from django.contrib.auth import get_user_model
@@ -47,7 +49,7 @@ class GrievanceDetailsView(APIView):
    permission_classes = [GrievancePermissions]
 
    def get(self,request,pk):
-       grievance = Grievance.objects.get(id=pk)
+       grievance = get_object_or_404(Grievance, id=pk)
        serializer = GrievanceDetailsSerializer(grievance)
        return Response(serializer.data)
        
@@ -67,22 +69,30 @@ class GrievanceDetailsView(APIView):
 # view for handling Grievance updates these updates are only allowed for assigned official and admin to update ,delete  and post
 
 class GrievanceUpdateView(APIView):
-    permission_classes = [GrievanceUpdatePermissions]
-    
-    def post(self,request):
-    
-        grievance = get_object_or_404(Grievance,id=request.data.get("grievance"))
-        user = request.user
-        if (user.role != "admin" and grievance.assigned_to_id != user.id):
-          raise PermissionDenied(
-        "You are not assigned to this grievance."
-    )
-        serializer = GrievanceUpdateSerializer(data = request.data)
-        
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response({"errors":serializer.errors,"detail":"something went wrong"},status=400)
+    permission_classes = [ManageGrievancePermissions]
+
+    def post(self, request, pk=None):
+        serializer = GrievanceUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            grievance = get_object_or_404(
+                Grievance.objects.select_for_update(),
+                pk=pk if pk is not None else request.data.get("grievance")
+            )
+            self.check_object_permissions(request, grievance)
+            old_status = grievance.status
+            new_status = serializer.validated_data["new_status"]
+            serializer.save(grievance=grievance, old_status=old_status,
+                            updated_by=request.user)
+            grievance.status = new_status
+            if new_status == Grievance.Status.RESOLVED:
+                if grievance.resolved_at is None:
+                    grievance.resolved_at = timezone.now()
+            else:
+                grievance.resolved_at = None
+            grievance.save(update_fields=["status", "resolved_at", "updated_at"])
+        return Response({"update": serializer.data, "current_status": grievance.status,
+                         "resolved_at": grievance.resolved_at}, status=201)
 
 
 class GrievanceUpdateDetailsView(APIView):
@@ -126,39 +136,26 @@ class ManageGrievanceView(APIView):
             resolved = Count("id",filter=Q(status = "RESOLVED")),
             un_assigned = Count("id",filter=Q(assigned_to__isnull = True,status__in=["PENDING", "IN_PROGRESS"]))
         )
-        if search:
-            exact_match = grievances.filter(reference_id =search)
-            if exact_match.exists():
-                grievances = exact_match
-                serializer = GrievanceSerializer(grievances,many = True)
-                return Response({"stats":stats,"grievances":serializer.data})
-
-            else:
-                if category:
-                   grievances = grievances.filter(category=category)
-                if status:
-                   grievances = grievances.filter(status = status)
-                if priority:
-                   grievances = grievances.filter(priority = priority)
-                if search:
-                   query = Q(reference_id = search) | Q(title__icontains =search) |Q(description__icontains = search)
-                   grievances = grievances.filter(query)
-                serializer = GrievanceSerializer(grievances,many = True)
-                return Response({"stats":stats,"grievances":serializer.data})
-        if category:
-            grievances = grievances.filter(category=category)
-        if status:
-            grievances = grievances.filter(status = status)
-        if priority:
-            grievances = grievances.filter(priority = priority) 
+        search = (search or "").strip()
+        exact_match = grievances.filter(reference_id__iexact=search) if search else None
+        if exact_match is not None and exact_match.exists():
+            grievances = exact_match
+        else:
+            if category:
+                grievances = grievances.filter(category=category)
+            if status:
+                grievances = grievances.filter(status=status)
+            if priority:
+                grievances = grievances.filter(priority=priority)
+            if search:
+                grievances = grievances.filter(Q(title__icontains=search) | Q(description__icontains=search))
+        grievances = grievances.order_by("-created_at", "-id")
         paginator = grievnacePagination()
-        page = paginator.paginate_queryset(grievances,request)
-
-               
-        serializer = GrievanceSerializer(page,many = True)
-        grievance_data = {"stats":stats,"grievances":serializer.data}
-
-        return paginator.get_paginated_response(grievance_data)
+        page = paginator.paginate_queryset(grievances, request)
+        serializer = GrievanceSerializer(page, many=True)
+        response = paginator.get_paginated_response(serializer.data)
+        response.data["results"] = {"stats": stats, "grievances": serializer.data}
+        return response
 
 # This Views  is used to Manage specific grievances in the dashboard
 # "GET" method is used to retrive a specific grievance and admin can access any grievances and "official can access only assigned grievances to them". and Resident can access these View.
@@ -179,33 +176,15 @@ class ManageGrievanceDetailsView(APIView):
                 "grievances":serializer.data,
                 "official_users":userSerializer.data
             })
-    # This method is used to update grievance details and sends grievance details and official users list same as "GET method"
-    def patch(self,request,pk):
-        User = get_user_model()
-        grievance = get_object_or_404(Grievance, id=pk)
-        officialUsers = User.objects.filter(role__in = ["official","admin"])
-        serializer = GrievanceSerializer(grievance,data = request.data,partial = True)
-        if serializer.is_valid():
+    def patch(self, request, pk):
+        if request.user.role != "admin":
+            raise PermissionDenied("Only admins can change priority or assignment.")
+        with transaction.atomic():
+            grievance = get_object_or_404(Grievance.objects.select_for_update(), pk=pk)
+            self.check_object_permissions(request, grievance)
+            serializer = GrievanceManagementWriteSerializer(grievance, data=request.data, partial=True)
+            serializer.is_valid(raise_exception=True)
             serializer.save()
-            serializer = ManageGrievanceSerializer(grievance)
-            userSerializer = UserSerializer(officialUsers,many = True)
-            return Response({
-                            "grievances":serializer.data,
-                            "official_users":userSerializer.data
-                        })
-
-            
-            
-        return Response(serializer.error_messages)
-        
-
-
-
-
-        
-        
-
-
-
-
-    
+        official_users = get_user_model().objects.filter(role__in=["official", "admin"])
+        return Response({"grievances": ManageGrievanceSerializer(grievance).data,
+                         "official_users": UserSerializer(official_users, many=True).data})

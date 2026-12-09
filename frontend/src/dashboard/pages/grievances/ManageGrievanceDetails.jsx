@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
+import { AuthContext } from "../../../context/AuthProvider";
+import GrievanceTimeline from "../../components/GrievanceTimeline";
 import GrievanceHeader from "../../components/GrievanceHeader";
 import GrievanceInformation from "../../components/GrievanceInformation";
 import GrievanceManagement from "../../components/GrievanceManagement";
@@ -12,15 +14,14 @@ import {
     patchGrievance,
     postGrievanceUpdate
 } from "../../services/grievanceManagement";
-import {
-  getGrievance,
-  patchGrievance,
-} from "../../services/grievanceManagement";
+
 
 import styles from "../../modules/ManageGrievanceDetails.module.css";
 
 function ManageGrievanceDetails() {
   const { id } = useParams();
+  const { user } = useContext(AuthContext);
+  const isAdmin = user?.role === 'admin';
 
   const [grievance, setGrievance] = useState(null);
   const [officialUsers, setOfficials] = useState([]);
@@ -41,9 +42,23 @@ const [isUpdateSubmitted, setUpdateSubmitted] = useState(false);
 const [updateError, setUpdateError] = useState(null);
 
 function handleGrievanceUpdate(id, data) {
-  console.log("Grievance ID:", id);
-  console.log("Update Data:", data);
-}
+    if (isSubmitting || isUpdateSubmitting) return;
+    setUpdateSubmitting(true);
+    setUpdateSubmitted(false);
+    setUpdateError(null);
+    return postGrievanceUpdate(id, data)
+      .then(({ data }) => {
+        setGrievance(prev => ({
+          ...prev,
+          status: data.current_status,
+          resolved_at: data.resolved_at,
+          updates: [data.update, ...(prev.updates ?? [])],
+        }));
+        setUpdateSubmitted(true);
+      })
+      .catch(err => setUpdateError(getErrorMessage(err)))
+      .finally(() => setUpdateSubmitting(false));
+  }
 
   useEffect(() => {
     fetchGrievanceDetails(id);
@@ -53,7 +68,7 @@ function handleGrievanceUpdate(id, data) {
   function getErrorMessage(error) {
     if (error.response) {
       return (
-        error.response.data?.detail ??
+        (typeof error.response.data?.detail === "string" ? error.response.data.detail : Object.values(error.response.data ?? {}).flat().filter(v => typeof v === "string").join(" ")) ||
         `Request failed (${error.response.status})`
       );
     }
@@ -87,6 +102,7 @@ function handleGrievanceUpdate(id, data) {
 
   // Manage grievance
   function handleManageGrievance(id, data = {}) {
+    if (isUpdateSubmitting) { setSubmitting(false); return; }
     if (Object.keys(data).length === 0) {
       setSubmitting(false);
       return;
@@ -157,7 +173,7 @@ function handleGrievanceUpdate(id, data) {
     <div className={styles.container}>
       <GrievanceHeader
         grievance={grievance}
-        isAdmin={true}
+        isAdmin={false}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />
@@ -170,43 +186,32 @@ function handleGrievanceUpdate(id, data) {
 
           <GrievanceSummary grievance={grievance} />
 
-          {/* GrievanceUpdateForm - upcoming */}
-
-          <div className={styles.mainColumn}>
-  <GrievanceInformation grievance={grievance} />
-
-  <GrievanceSummary grievance={grievance} />
-
-  <GrievanceUpdateForm
-    grievance={grievance}
-    handleGrievanceUpdate={handleGrievanceUpdate}
-    isSubmitting={isUpdateSubmitting}
-    isSubmitted={isUpdateSubmitted}
-    error={updateError}
-  />
-
-  {/* GrievanceTimeline - Upcoming */}
-</div>
-
-          {/* GrievanceTimeline - upcoming */}
+          <GrievanceUpdateForm
+            grievance={grievance}
+            handleGrievanceUpdate={handleGrievanceUpdate}
+            isSubmitting={isUpdateSubmitting || isSubmitting}
+            isSubmitted={isUpdateSubmitted}
+            error={updateError}
+          />
+          <GrievanceTimeline grievance={grievance} />
 
         </div>
 
         {/* Side Column */}
         <aside className={styles.sideColumn}>
 
-          <GrievanceManagement
+          {isAdmin && <GrievanceManagement
             officialUsers={officialUsers}
             grievance={grievance}
             handleManageGrievance={handleManageGrievance}
             error={error}
             isloading={isloading}
             isSubmitted={isSubmitted}
-            isSubmitting={isSubmitting}
+            isSubmitting={isSubmitting || isUpdateSubmitting}
             setSubmitting={setSubmitting}
             setSubmitStatus={setSubmitStatus}
             setError={setError}
-          />
+          />}
 
           <ResidentInformation grievance={grievance} />
 
