@@ -1,0 +1,46 @@
+name: Grievance checks
+on:
+  pull_request:
+  push:
+    branches: [fix/dashboard-grievance-workflow]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: grammitra
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: grammitra
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U grammitra" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python manage.py test grievances --settings=config.test_settings
+        env:
+          TEST_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgresql://grammitra:test-only-password@localhost:5432/grammitra' || '' }}
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_API_URL: http://localhost:8000/

@@ -14,6 +14,7 @@ function GrievanceHeader({
   onEdit,
   onDelete,
   isAdmin = false,
+  disabled = false,
 }) {
   const formatLabel = (value) => {
     return value?.replaceAll("_", " ");
@@ -91,6 +92,7 @@ function GrievanceHeader({
               type="button"
               className={styles.editButton}
               onClick={onEdit}
+              disabled={disabled}
             >
               <Pencil size={16} />
               Edit Grievance
@@ -100,6 +102,7 @@ function GrievanceHeader({
               type="button"
               className={styles.deleteButton}
               onClick={onDelete}
+              disabled={disabled}
             >
               <Trash2 size={16} />
               Delete

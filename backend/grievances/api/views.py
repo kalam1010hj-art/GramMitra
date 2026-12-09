@@ -57,7 +57,7 @@ class GrievanceDetailsView(APIView):
    
 
    def patch(self,request,pk):
-       grievance = Grievance.objects.get(id=pk)
+       grievance = get_object_or_404(Grievance, id=pk)
        self.check_object_permissions(request, grievance)
        serializer = GrievanceSerializer(grievance,data=request.data,partial = True)
        if serializer.is_valid():
@@ -178,7 +178,7 @@ class ManageGrievanceDetailsView(APIView):
             })
     def patch(self, request, pk):
         if request.user.role != "admin":
-            raise PermissionDenied("Only admins can change priority or assignment.")
+            raise PermissionDenied("Only admins can edit grievance details.")
         with transaction.atomic():
             grievance = get_object_or_404(Grievance.objects.select_for_update(), pk=pk)
             self.check_object_permissions(request, grievance)
@@ -188,3 +188,12 @@ class ManageGrievanceDetailsView(APIView):
         official_users = get_user_model().objects.filter(role__in=["official", "admin"])
         return Response({"grievances": ManageGrievanceSerializer(grievance).data,
                          "official_users": UserSerializer(official_users, many=True).data})
+
+    def delete(self, request, pk):
+        if request.user.role != "admin":
+            raise PermissionDenied("Only admins can delete grievances.")
+        with transaction.atomic():
+            grievance = get_object_or_404(Grievance.objects.select_for_update(), pk=pk)
+            self.check_object_permissions(request, grievance)
+            grievance.delete()
+        return Response(status=204)

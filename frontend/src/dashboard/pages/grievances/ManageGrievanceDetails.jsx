@@ -1,7 +1,8 @@
 import { useContext, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
 import { AuthContext } from "../../../context/AuthProvider";
+import GrievanceEditForm from "../../components/GrievanceEditForm";
 import GrievanceTimeline from "../../components/GrievanceTimeline";
 import GrievanceHeader from "../../components/GrievanceHeader";
 import GrievanceInformation from "../../components/GrievanceInformation";
@@ -12,7 +13,8 @@ import GrievanceUpdateForm from "../../components/GrievanceUpdateForm";
 import {
     getGrievance,
     patchGrievance,
-    postGrievanceUpdate
+    postGrievanceUpdate,
+    deleteGrievance
 } from "../../services/grievanceManagement";
 
 
@@ -20,6 +22,11 @@ import styles from "../../modules/ManageGrievanceDetails.module.css";
 
 function ManageGrievanceDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [editing, setEditing] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState(null);
+  const [actionSuccess, setActionSuccess] = useState(null);
   const { user } = useContext(AuthContext);
   const isAdmin = user?.role === 'admin';
 
@@ -42,7 +49,7 @@ const [isUpdateSubmitted, setUpdateSubmitted] = useState(false);
 const [updateError, setUpdateError] = useState(null);
 
 function handleGrievanceUpdate(id, data) {
-    if (isSubmitting || isUpdateSubmitting) return;
+    if (isSubmitting || isUpdateSubmitting || actionBusy) return;
     setUpdateSubmitting(true);
     setUpdateSubmitted(false);
     setUpdateError(null);
@@ -102,7 +109,7 @@ function handleGrievanceUpdate(id, data) {
 
   // Manage grievance
   function handleManageGrievance(id, data = {}) {
-    if (isUpdateSubmitting) { setSubmitting(false); return; }
+    if (isUpdateSubmitting || actionBusy) { setSubmitting(false); return; }
     if (Object.keys(data).length === 0) {
       setSubmitting(false);
       return;
@@ -128,12 +135,47 @@ function handleGrievanceUpdate(id, data) {
       });
   }
 
+  const busy = isSubmitting || isUpdateSubmitting || actionBusy;
+
   function handleEdit() {
-    console.log("Edit grievance:", grievance.id);
+    if (!isAdmin || busy) return;
+    setActionError(null);
+    setActionSuccess(null);
+    setEditing(true);
   }
 
-  function handleDelete() {
-    console.log("Delete grievance:", grievance.id);
+  async function saveEdit(payload) {
+    if (!isAdmin || busy) return;
+    setActionBusy(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const { data } = await patchGrievance(id, payload);
+      setGrievance(data.grievances);
+      setOfficials(data.official_users ?? []);
+      setEditing(false);
+      setActionSuccess("Complaint details saved.");
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    } finally {
+      setActionBusy(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!isAdmin || busy) return;
+    if (!window.confirm("Permanently delete this grievance and all its updates? This cannot be undone.")) return;
+    setActionBusy(true);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await deleteGrievance(id);
+      navigate("/dashboard/grievances", { replace: true });
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    } finally {
+      setActionBusy(false);
+    }
   }
 
   // Initial loading
@@ -173,11 +215,18 @@ function handleGrievanceUpdate(id, data) {
     <div className={styles.container}>
       <GrievanceHeader
         grievance={grievance}
-        isAdmin={false}
+        isAdmin={isAdmin}
+        disabled={busy}
         onEdit={handleEdit}
         onDelete={handleDelete}
       />
 
+      {actionError && <p role="alert">{actionError}</p>}
+      {actionSuccess && <p role="status">{actionSuccess}</p>}
+      {editing && isAdmin && (
+        <GrievanceEditForm key={grievance.id} grievance={grievance}
+          onSave={saveEdit} onCancel={() => setEditing(false)} busy={busy} />
+      )}
       <div className={styles.contentGrid}>
         {/* Main Column */}
         <div className={styles.mainColumn}>
@@ -189,7 +238,7 @@ function handleGrievanceUpdate(id, data) {
           <GrievanceUpdateForm
             grievance={grievance}
             handleGrievanceUpdate={handleGrievanceUpdate}
-            isSubmitting={isUpdateSubmitting || isSubmitting}
+            isSubmitting={busy}
             isSubmitted={isUpdateSubmitted}
             error={updateError}
           />
@@ -207,7 +256,7 @@ function handleGrievanceUpdate(id, data) {
             error={error}
             isloading={isloading}
             isSubmitted={isSubmitted}
-            isSubmitting={isSubmitting || isUpdateSubmitting}
+            isSubmitting={busy}
             setSubmitting={setSubmitting}
             setSubmitStatus={setSubmitStatus}
             setError={setError}

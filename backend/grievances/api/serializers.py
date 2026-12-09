@@ -43,7 +43,7 @@ class GrievanceManagementWriteSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Grievance
-        fields = ["priority", "assigned_to"]
+        fields = ["priority", "assigned_to", "title", "description", "category", "location"]
 
     def to_internal_value(self, data):
         invalid = set(data) - set(self.fields)
