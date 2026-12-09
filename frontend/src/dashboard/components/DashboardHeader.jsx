@@ -268,12 +268,12 @@ function DashboardHeader({ onToggleSidebar }) {
                 </Link>
 
                 <Link
-                  to="/dashboard/settings"
+                  to="/profile/change-password"
                   className={styles.dropdownLink}
                   onClick={() => setActiveDropdown(null)}
                 >
                   <Settings size={17} />
-                  Account Settings
+                  Change Password
                 </Link>
 
                 <Link

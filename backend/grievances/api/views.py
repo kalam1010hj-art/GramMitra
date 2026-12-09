@@ -222,3 +222,44 @@ class ManageGrievanceDetailsView(APIView):
             self.check_object_permissions(request, grievance)
             grievance.delete()
         return Response(status=204)
+
+
+from django.db.models import Count, Q
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.exceptions import ValidationError
+from .serializers import MyGrievanceSerializer
+
+
+class MyGrievancePagination(PageNumberPagination):
+    """Limit personal complaint results to ten per page."""
+
+    page_size = 10
+
+
+class MyGrievancesView(APIView):
+    """List only grievances submitted by the authenticated user, regardless of role."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        """Scope by request.user before applying status and search filters."""
+        records = Grievance.objects.filter(user=request.user)
+        stats = records.aggregate(total=Count("pk"),
+            pending=Count("pk", filter=Q(status="PENDING")),
+            in_progress=Count("pk", filter=Q(status="IN_PROGRESS")),
+            resolved=Count("pk", filter=Q(status="RESOLVED")),
+            rejected=Count("pk", filter=Q(status="REJECTED")))
+        status = request.query_params.get("status", "")
+        if status:
+            if status not in Grievance.Status.values:
+                raise ValidationError({"status": "Invalid grievance status."})
+            records = records.filter(status=status)
+        search = request.query_params.get("search", "").strip()
+        if search:
+            records = records.filter(Q(title__icontains=search) | Q(reference_id__iexact=search))
+        paginator = MyGrievancePagination()
+        page = paginator.paginate_queryset(records.order_by("-created_at", "-pk"), request)
+        response = paginator.get_paginated_response(MyGrievanceSerializer(page, many=True).data)
+        response.data["stats"] = stats
+        return response

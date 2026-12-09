@@ -11,7 +11,6 @@ import {
   ClipboardList,
   ArrowRight,
   CheckCircle2,
-  Clock3,
   Camera,
   Home,
 } from "lucide-react";
@@ -106,7 +105,6 @@ function Profile() {
                     type="button"
                     className={styles.editButton}
                    
-                    title="Coming soon"
                   >
                     <Pencil size={16} />
                     Edit Profile
@@ -267,19 +265,9 @@ function Profile() {
                 submitted to your Gram Panchayat.
               </p>
 
-              <div className={styles.comingSoon}>
-                <Clock3 size={16} />
-                Coming Soon
-              </div>
-
-              <button
-                type="button"
-                className={styles.grievanceButton}
-                disabled
-              >
-                View My Grievances
-                <ArrowRight size={17} />
-              </button>
+              <Link to="/profile/grievances" className={styles.grievanceButton}>
+                View My Grievances <ArrowRight size={17} />
+              </Link>
 
             </section>
 
@@ -295,23 +283,23 @@ function Profile() {
 
               <div className={styles.settingsList}>
              
-                <button type="button" >
+                <Link to="/profile/edit" className={styles.settingLink}>
                   <span className={styles.settingLeft}>
                     <Pencil size={18} />
                     Edit Profile
                   </span>
 
                   <ArrowRight size={17} />
-                </button>
+                </Link>
 
-                <button type="button" disabled>
+                <Link to="/profile/change-password" className={styles.settingLink}>
                   <span className={styles.settingLeft}>
                     <LockKeyhole size={18} />
                     Change Password
                   </span>
 
                   <ArrowRight size={17} />
-                </button>
+                </Link>
 
               </div>
 

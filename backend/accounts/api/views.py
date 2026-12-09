@@ -35,7 +35,6 @@ class RegisterView(APIView):
     def post(self,request):
         """Validate submitted data and create the requested record."""
         serializer = RegisterSerializer(data = request.data)
-        print(request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
@@ -220,3 +219,33 @@ class ManageOfficialDetailsView(APIView):
                 Token.objects.filter(user=official).delete()
             result = OfficialReadSerializer(official_queryset().get(pk=pk)).data
         return Response(result)
+
+
+from .serializers import ChangePasswordSerializer
+from rest_framework.throttling import UserRateThrottle
+
+
+class PasswordChangeThrottle(UserRateThrottle):
+    """Limit repeated password-change attempts per authenticated account."""
+
+    rate = "5/min"
+    scope = "password_change"
+
+
+class ChangePasswordView(APIView):
+    """Allow a signed-in user to change only their own password."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [PasswordChangeThrottle]
+
+    def post(self, request):
+        """Hash the new password and revoke the existing token atomically."""
+        with transaction.atomic():
+            # Lock the account so concurrent changes validate the latest password.
+            user = User.objects.select_for_update().get(pk=request.user.pk, is_active=True)
+            serializer = ChangePasswordSerializer(data=request.data, context={"user": user})
+            serializer.is_valid(raise_exception=True)
+            user.set_password(serializer.validated_data["new_password"])
+            user.save(update_fields=["password", "updated_at"])
+            Token.objects.filter(user=user).delete()
+        return Response({"detail": "Password changed. Please sign in again."})

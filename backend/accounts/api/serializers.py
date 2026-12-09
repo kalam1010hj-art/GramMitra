@@ -135,3 +135,26 @@ class OfficialCreateSerializer(ResidentWriteSerializer):
         """Create the model instance from validated data."""
         validated_data.pop("confirm_password")
         return User.objects.create_user(role="official", is_staff=False, is_superuser=False, **validated_data)
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    """Validate a password change for the authenticated account only."""
+
+    current_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=200)
+    new_password = serializers.CharField(write_only=True, trim_whitespace=False, min_length=8, max_length=200)
+    confirm_password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=200)
+
+    def validate(self, attrs):
+        """Verify the old password, confirmation and Django password policy."""
+        user = self.context["user"]
+        if not user.check_password(attrs["current_password"]):
+            raise serializers.ValidationError({"current_password": "Current password is incorrect."})
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+        if attrs["new_password"] == attrs["current_password"]:
+            raise serializers.ValidationError({"new_password": "Choose a different password."})
+        try:
+            validate_password(attrs["new_password"], user=user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"new_password": exc.messages})
+        return attrs

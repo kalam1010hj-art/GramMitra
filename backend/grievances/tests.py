@@ -126,3 +126,23 @@ class DashboardGrievanceTests(APITestCase):
         self.assertNotIn("workload", response.data)
         self.auth("resident")
         self.assertEqual(self.client.get("/dashboard/analytics/").status_code, 403)
+
+
+class MyGrievancesTests(APITestCase):
+    """Ensure the personal list never exposes another user's records."""
+
+    def test_ownership(self):
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        first = User.objects.create(username="mine-first", full_name="First", phone="9000000081", email="first@example.test")
+        second = User.objects.create(username="mine-second", full_name="Second", phone="9000000082", email="second@example.test")
+        own = Grievance.objects.create(user=first, title="Own complaint", description="Test", category="WATER")
+        Grievance.objects.create(user=second, title="Other complaint", description="Test", category="ROAD")
+        url = "/grievances/mine/"
+        self.assertIn(self.client.get(url).status_code, (401, 403))
+        self.client.force_authenticate(user=first)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["id"], own.pk)
+        self.assertEqual(self.client.get(url, {"search": "Other"}).data["count"], 0)

@@ -22,6 +22,7 @@ import {
   Bell,
   MessageSquareText,
   LayoutGrid,
+  LayoutDashboard,
   LogIn,
   LogOut,
   UserRound,
@@ -169,6 +170,9 @@ function Navbar() {
     IsAuthenticated,
     LogoutUser,
   } = useContext(AuthContext);
+
+  // Only staff roles receive dashboard shortcuts in the public navigation.
+  const canManage = IsAuthenticated && ["admin", "official"].includes(user?.role);
 
   const profileImage = getProfileImageUrl(
     user?.profile_image
@@ -345,6 +349,7 @@ function Navbar() {
         =========================== */}
 
         <div className={styles.desktopActions}>
+          {canManage && <Link to="/dashboard" className={styles.dashboardShortcut} onClick={closeMenus}><LayoutDashboard size={17}/><span>Dashboard</span></Link>}
 
           {IsAuthenticated ? (
 
@@ -443,6 +448,7 @@ function Navbar() {
         =========================== */}
 
         <div className={styles.mobileHeaderActions}>
+          {canManage && <Link to="/dashboard" className={styles.mobileDashboardShortcut} aria-label="Dashboard" title="Dashboard" onClick={closeMenus}><LayoutDashboard size={21}/></Link>}
 
           {IsAuthenticated && (
 
@@ -571,6 +577,7 @@ function Navbar() {
           =========================== */}
 
           <div className={styles.mobileActions}>
+            {canManage && <Link to="/dashboard" className={styles.dashboardShortcut} onClick={closeMenus}><LayoutDashboard size={18}/> Dashboard</Link>}
 
             {IsAuthenticated ? (
 

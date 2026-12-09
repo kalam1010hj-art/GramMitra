@@ -107,8 +107,8 @@ const navigation = [
         roles: ["admin", "official"],
       },
       {
-        label: "Settings",
-        path: "/dashboard/settings",
+        label: "Change Password",
+        path: "/profile/change-password",
         icon: Settings,
         roles: ["admin", "official"],
       },

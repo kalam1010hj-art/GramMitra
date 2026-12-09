@@ -106,3 +106,25 @@ class OfficialManagementTests(ResidentManagementTests):
         self.official.refresh_from_db()
         self.assertEqual(self.official.full_name, "official")
         self.assertTrue(self.official.is_active)
+
+
+class ChangePasswordTests(APITestCase):
+    """Verify password validation, hashing and token revocation."""
+
+    def test_password_change(self):
+        User = get_user_model()
+        user = User.objects.create_user(username="password-user", full_name="Test User",
+            phone="9000000091", email="password@example.test", password="Original!Pass923")
+        token = Token.objects.create(user=user)
+        url = "/accounts/change-password/"
+        payload = {"current_password": "Original!Pass923", "new_password": "Different!Pass824",
+                   "confirm_password": "Different!Pass824"}
+        self.assertIn(self.client.post(url, payload, format="json").status_code, (401, 403))
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        self.assertEqual(self.client.post(url, {**payload, "current_password": "wrong"}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, {**payload, "confirm_password": "wrong"}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, payload, format="json").status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password(payload["new_password"]))
+        self.assertFalse(user.check_password(payload["current_password"]))
+        self.assertFalse(Token.objects.filter(key=token.key).exists())

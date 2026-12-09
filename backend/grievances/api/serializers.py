@@ -87,3 +87,11 @@ class ManageGrievanceSerializer(serializers.ModelSerializer):
             "assigned_user":{"read_only":True}
         }
         
+
+class MyGrievanceSerializer(serializers.ModelSerializer):
+    """Expose only the fields needed for a user's own complaint list."""
+
+    class Meta:
+        model = Grievance
+        fields = ["id", "reference_id", "title", "category", "status", "priority", "created_at"]
+        read_only_fields = fields

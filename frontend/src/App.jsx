@@ -23,6 +23,8 @@ import ManageSchemes from "./dashboard/pages/schemes/ManageSchemes"
 import ManageNotices from "./dashboard/pages/notices/ManageNotices"
 import ManageUtilities from "./dashboard/pages/utilities/ManageUtilities"
 import Analytics from "./dashboard/pages/Analytics"
+import MyGrievances from "./pages/MyGrievances"
+import ChangePassword from "./pages/ChangePassword"
 function App(){
 
   return (
@@ -38,6 +40,8 @@ function App(){
         <Route path="/notices/:id" element={<NoticeDetails/>}/>
         <Route path="/profile" element={<Profile/>}/>
         <Route path="/profile/edit" element={<EditProfile/>}/>
+        <Route path="/profile/grievances" element={<MyGrievances/>}/>
+        <Route path="/profile/change-password" element={<ChangePassword/>}/>
         <Route path="/grievances" element={<Grievances/>}/>
         <Route path="/grievances/:id" element={<GrievanceDetails/>}/>
         <Route path="/grievances/create" element={<PostGrievance/>}/>
