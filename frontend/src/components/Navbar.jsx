@@ -21,7 +21,6 @@ import {
   Landmark,
   Bell,
   MessageSquareText,
-  LayoutGrid,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -57,11 +56,6 @@ const navigationLinks = [
     name: "Complaints",
     path: "/grievances",
     icon: MessageSquareText,
-  },
-  {
-    name: "Services",
-    path: "/services",
-    icon: LayoutGrid,
   },
 ];
 
