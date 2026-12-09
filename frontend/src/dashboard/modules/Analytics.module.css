@@ -1,0 +1,16 @@
+/* Compact, dependency-free analytics layout. All grids shrink to fit phones. */
+.page{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;color:#17231d;min-width:0}
+.page *{box-sizing:border-box}.page h1,.page h2,.page p{margin:0}.page h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.7px}.page h2{font-size:16px}
+.header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.header p,.caption{font-size:12px;color:#64748b;line-height:1.6}.eyebrow{display:inline-flex;align-items:center;gap:6px;color:#047857;font-size:12px;font-weight:700;margin-bottom:8px}
+.controls{display:flex;align-items:flex-end;gap:8px}.controls label{display:grid;gap:5px;color:#475569;font-size:12px;font-weight:600}
+.page select,.page button{min-height:44px;padding:10px 12px;border:1px solid #dbe4df;border-radius:9px;background:white;color:#065f46;font:inherit}.page button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.page button:disabled{opacity:.5}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric,.panel{background:white;border:1px solid #e2e8e4;border-radius:15px;padding:18px;min-width:0;overflow-wrap:anywhere}
+.metric{display:grid;gap:8px}.metric>span:not(.icon){font-size:12px;color:#64748b}.metric strong{font-size:clamp(21px,3vw,30px);letter-spacing:-.7px}.icon{display:grid;place-items:center;width:38px;height:38px;background:#ecfdf5;color:#047857;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.chart{height:145px;display:flex;align-items:stretch;gap:2px;margin-top:18px;border-bottom:1px solid #dbe4df;background:repeating-linear-gradient(to top,transparent 0,transparent 35px,#f1f5f3 36px,#f1f5f3 37px)}
+.barSlot{flex:1;min-width:0;display:flex;align-items:flex-end}.bar{background:linear-gradient(#34d399,#047857);width:100%;border-radius:3px 3px 0 0}.chartDates,.labelRow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.chartDates{font-size:11px;color:#64748b;margin:8px 0}
+.breakdown{display:grid;gap:14px;margin-top:18px}.labelRow{font-size:13px}.track{height:7px;background:#edf2ef;border-radius:20px;overflow:hidden;margin-top:6px}.track>div{height:100%;background:#059669;border-radius:inherit}
+.tag{background:#fff7ed;color:#9a3412;padding:6px 9px;border-radius:8px;font-size:11px}.workload{display:grid;gap:8px;margin-top:12px}.workload article{display:grid;gap:7px;background:#f8faf9;padding:12px;border-radius:9px}.workload article .labelRow{color:#64748b}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.metric,.panel{padding:14px}.chart{height:115px}.controls{width:100%}.controls label{flex:1}.chartDates{font-size:10px}}
+@media(max-width:360px){.metrics{gap:8px}.metric{padding:10px}.chart{gap:1px}}

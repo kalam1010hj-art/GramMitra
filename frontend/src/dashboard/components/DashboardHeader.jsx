@@ -29,10 +29,12 @@ const pageTitles = {
   "/dashboard/utilities": "Utilities",
   "/dashboard/profile": "My Profile",
   "/dashboard/settings": "Settings",
+  "/dashboard/analytics": "Reports & Analytics",
+  "/dashboard/performance": "My Performance",
 };
 
 function DashboardHeader({ onToggleSidebar }) {
-  const { user, logout } = useContext(AuthContext);
+  const { user, LogoutUser } = useContext(AuthContext);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -86,8 +88,10 @@ function DashboardHeader({ onToggleSidebar }) {
     };
   }, []);
 
-  async function handleLogout() {
-    await logout();
+  // AuthProvider exposes a synchronous LogoutUser function, not logout().
+  function handleLogout() {
+    setActiveDropdown(null);
+    LogoutUser();
     navigate("/login", { replace: true });
   }
 
@@ -255,7 +259,7 @@ function DashboardHeader({ onToggleSidebar }) {
               <div className={styles.dropdownLinks}>
 
                 <Link
-                  to="/dashboard/profile"
+                  to="/profile"
                   className={styles.dropdownLink}
                   onClick={() => setActiveDropdown(null)}
                 >

@@ -102,7 +102,7 @@ const navigation = [
     items: [
       {
         label: "My Profile",
-        path: "/dashboard/profile",
+        path: "/profile",
         icon: UserRound,
         roles: ["admin", "official"],
       },

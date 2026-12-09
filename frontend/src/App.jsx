@@ -1,4 +1,4 @@
-import { Route,Routes } from "react-router-dom"
+import { Route,Routes,Navigate } from "react-router-dom"
 import Schemes from "./pages/Schemes"
 import SchemeDetails from "./pages/SchemeDetails"
 import Home from "./pages/Home"
@@ -22,6 +22,7 @@ import ManageOfficials from "./dashboard/pages/officials/ManageOfficials"
 import ManageSchemes from "./dashboard/pages/schemes/ManageSchemes"
 import ManageNotices from "./dashboard/pages/notices/ManageNotices"
 import ManageUtilities from "./dashboard/pages/utilities/ManageUtilities"
+import Analytics from "./dashboard/pages/Analytics"
 function App(){
 
   return (
@@ -44,6 +45,9 @@ function App(){
         </Route>
         <Route path="/dashboard" element={<DashboardLayout />}>
              <Route index element={<Overview />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="performance" element={<Analytics personal />} />
+              <Route path="profile" element={<Navigate to="/profile" replace />} />
               <Route path="residents" element={<ManageResidents />} />
               <Route path="officials" element={<ManageOfficials />} />
               <Route path="schemes" element={<ManageSchemes />} />

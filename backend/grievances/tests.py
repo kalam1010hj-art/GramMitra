@@ -110,3 +110,19 @@ class DashboardGrievanceTests(APITestCase):
         self.assertEqual(self.client.get("/dashboard/overview/").data["grievances"]["total"], 0)
         self.auth("resident")
         self.assertEqual(self.client.get("/dashboard/overview/").status_code, 403)
+
+    def test_analytics_period_and_permissions(self):
+        """Verify date validation and prevent cross-official analytics access."""
+        self.auth("admin")
+        response = self.client.get("/dashboard/analytics/", {"days": 7})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["totals"]["total"], 1)
+        self.assertEqual(len(response.data["trend"]), 7)
+        self.assertIn("workload", response.data)
+        self.assertEqual(self.client.get("/dashboard/analytics/", {"days": 1}).status_code, 400)
+        self.auth("other")
+        response = self.client.get("/dashboard/analytics/")
+        self.assertEqual(response.data["totals"]["total"], 0)
+        self.assertNotIn("workload", response.data)
+        self.auth("resident")
+        self.assertEqual(self.client.get("/dashboard/analytics/").status_code, 403)

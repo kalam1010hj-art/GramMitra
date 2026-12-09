@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 import {
   UserRound,
@@ -20,7 +20,8 @@ import { AuthContext } from "../context/AuthProvider";
 import styles from "../modules/Profile.module.css";
 
 function Profile() {
-  const { user } = useContext(AuthContext);
+  const { user, IsAuthenticated } = useContext(AuthContext);
+  if (!IsAuthenticated) return <Navigate to="/login/" replace />;
 
   const fullName = user?.full_name || "GramMitra User";
   const username = user?.username || "Not provided";
@@ -55,9 +56,9 @@ function Profile() {
             </p>
           </div>
 
-          <Link to="/" className={styles.homeLink}>
+          <Link to={["admin", "official"].includes(role) ? "/dashboard" : "/"} className={styles.homeLink}>
             <Home size={17} />
-            Back to Home
+            {["admin", "official"].includes(role) ? "Back to Dashboard" : "Back to Home"}
           </Link>
         </div>
 
