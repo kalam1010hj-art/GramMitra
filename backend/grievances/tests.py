@@ -94,3 +94,19 @@ class DashboardGrievanceTests(APITestCase):
         self.grievance.refresh_from_db()
         self.assertEqual(self.grievance.status, "PENDING")
         self.assertFalse(GrievanceUpdates.objects.filter(grievance=self.grievance).exists())
+
+    def test_dashboard_overview_scope(self):
+        """Admins see village totals; officials see only their assigned workload."""
+        self.auth("admin")
+        response = self.client.get("/dashboard/overview/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["grievances"]["total"], 1)
+        self.assertIn("village", response.data)
+        self.auth("assigned")
+        response = self.client.get("/dashboard/overview/")
+        self.assertEqual(response.data["grievances"]["total"], 1)
+        self.assertNotIn("village", response.data)
+        self.auth("other")
+        self.assertEqual(self.client.get("/dashboard/overview/").data["grievances"]["total"], 0)
+        self.auth("resident")
+        self.assertEqual(self.client.get("/dashboard/overview/").status_code, 403)

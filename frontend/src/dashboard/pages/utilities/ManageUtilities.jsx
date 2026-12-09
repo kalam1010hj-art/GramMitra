@@ -53,7 +53,7 @@ function UtilityDirectory() {
 
   // Opening a form clears old messages and ScrollTarget reveals it after rendering.
   function open(kind, item) {
-    setEditor({ kind, item });
+    setEditor({ kind, item, opening: Date.now() });
     setActionError("");
     setMessage("");
   }
@@ -64,7 +64,7 @@ function UtilityDirectory() {
     setBusy(true);
     setActionError("");
     setMessage("");
-    return action()
+    return Promise.resolve().then(action)
       .then(() => {
         setEditor(null);
         setMessage(text);
@@ -99,7 +99,7 @@ function UtilityDirectory() {
     {message && <ScrollTarget targetKey={message}><p role="status" className={styles.success}>{message}</p></ScrollTarget>}
     {editor && <ScrollTarget targetKey={editor} focus>
       {editor.kind === "utility" ? <UtilityEditor key={editor.item.id ?? "new"} item={editor.item} busy={busy} onSave={save} onClose={() => setEditor(null)} /> :
-      <ScheduleEditor key={editor.item.id ?? "new-" + editor.item.utility} item={editor.item} busy={busy} onSave={save} onClose={() => setEditor(null)} />}
+      <ScheduleEditor key={editor.opening} item={editor.item} busy={busy} onSave={save} onClose={() => setEditor(null)} />}
     </ScrollTarget>}
     <section aria-busy={loading} className={utilityStyles.list}>
       {loading ? <p role="status">Loading utilities…</p> : error ? <div role="alert" className={styles.card}><p>{error}</p><button onClick={() => refresh(v => v + 1)}>Retry</button></div> : !result.results.length ? <p className={styles.card}>No matching utilities.</p> :
@@ -147,14 +147,16 @@ function UtilityEditor({ item, busy, onSave, onClose }) {
 
 // Schedules recur daily because the existing database model has no day field.
 function ScheduleEditor({ item, busy, onSave, onClose }) {
-  const [form, setForm] = useState({ utility: item.utility, start_time: item.start_time.slice(0,5), end_time: item.end_time.slice(0,5), description: item.description, is_active: item.is_active });
+  const [form, setForm] = useState({ utility: Number(item.utility), start_time: (item.start_time ?? "").slice(0,5), end_time: (item.end_time ?? "").slice(0,5), description: item.description ?? "", is_active: item.is_active ?? true });
   const [error, setError] = useState("");
   const change = e => { setError(""); setForm(prev => ({ ...prev, [e.target.name]: e.target.type === "checkbox" ? e.target.checked : e.target.value })); };
   function submit(e) {
     e.preventDefault();
     if (busy) return;
     if (form.start_time === form.end_time) { setError("Start and end times must differ."); return; }
-    onSave(form);
+    // Send a numeric parent ID and canonical HH:MM:SS times to DRF.
+    if (!Number.isSafeInteger(form.utility) || form.utility <= 0) { setError("Choose a valid utility."); return; }
+    onSave({ ...form, start_time: form.start_time + ":00", end_time: form.end_time + ":00" });
   }
   return <form className={styles.card} onSubmit={submit}>
     <h2>{item.id ? "Edit schedule" : "Add schedule"}</h2><p>{item.utilityName} · Daily timing. An earlier end time means the next day.</p>

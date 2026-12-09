@@ -50,3 +50,12 @@ class UtilityManagementTests(APITestCase):
         self.assertEqual(self.client.post(self.schedules, {**self.payload, "end_time": "06:00"}, format="json").status_code, 400)
         self.assertEqual(self.client.post(self.schedules, {**self.payload, "start_time": "22:00", "end_time": "02:00"}, format="json").status_code, 201)
         self.assertEqual(self.client.post(self.url, {"name": "Electricity", "utility_type": "ELECTRICITY"}, format="json").status_code, 201)
+
+    def test_dashboard_schedule_payload(self):
+        """Exercise the same JSON payload and canonical times sent by React."""
+        self.client.force_authenticate(user=self.users["admin"])
+        response = self.client.post(self.schedules, {"utility": self.utility.pk,
+            "start_time": "06:30:00", "end_time": "08:00:00", "description": "",
+            "is_active": True}, format="json")
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(len(self.client.get(self.detail).data["schedules"]), 1)

@@ -190,6 +190,10 @@ class ManageScheduleView(utilityScheduleView):
 
     permission_classes = [IsUtilityAdmin]
 
+    def post(self, request):
+        """Create a schedule using the supplied parent utility and validated times."""
+        return super().post(request)
+
     def get(self, request):
         """Optionally restrict the schedule list to one utility."""
         queryset = UtilitySchedule.objects.all()

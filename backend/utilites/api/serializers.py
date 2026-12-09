@@ -10,6 +10,11 @@ class UtilityScheduleSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ["id", "created_at", "updated_at"]
 
+    # Accept an existing utility ID explicitly rather than relying on inferred relation fields.
+    utility = serializers.PrimaryKeyRelatedField(queryset=Utility.objects.all())
+    start_time = serializers.TimeField(input_formats=["%H:%M", "%H:%M:%S", "iso-8601"])
+    end_time = serializers.TimeField(input_formats=["%H:%M", "%H:%M:%S", "iso-8601"])
+
     def validate(self, attrs):
         """Check both submitted and existing times during partial updates."""
         start = attrs.get("start_time", getattr(self.instance, "start_time", None))

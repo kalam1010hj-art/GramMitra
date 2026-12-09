@@ -17,7 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path,include
 
+from .dashboard import DashboardOverviewView
+
 urlpatterns = [
+    path('dashboard/overview/', DashboardOverviewView.as_view()),
     path('admin/', admin.site.urls),
     path('utility/',include("utilites.api.urls")),
     path('panchayat/',include("panchayat.api.urls")),
