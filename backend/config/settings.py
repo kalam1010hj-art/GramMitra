@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
+import dj_database_url
 
 from dotenv import load_dotenv
 
@@ -27,6 +28,7 @@ CLOUDINARY_STORAGE = {
     "API_KEY": os.environ.get("CLOUDINARY_API_KEY"),
     "API_SECRET": os.environ.get("CLOUDINARY_API_SECRET"),
 }
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -109,12 +111,28 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 AUTH_USER_MODEL = "accounts.User" 
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DIRECT_URL = os.environ.get("DIRECT_URL")
+print("Direct url _________________________________________________",DIRECT_URL)
+if DIRECT_URL:
+    # Connect to Supabase PostgreSQL.
+    
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DIRECT_URL,
+            conn_max_age=60,
+            conn_health_checks=True,
+            ssl_require=True
+        )
     }
-}
+
+else:
+    # Use SQLite when DATABASE_URL is unavailable.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
