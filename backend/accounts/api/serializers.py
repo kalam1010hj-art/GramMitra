@@ -76,3 +76,42 @@ class ResidentWriteSerializer(serializers.ModelSerializer):
         if invalid:
             raise serializers.ValidationError({key: "This field cannot be edited." for key in invalid})
         return super().to_internal_value(data)
+
+
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+
+
+class OfficialReadSerializer(ResidentReadSerializer):
+    pending_count = serializers.IntegerField(read_only=True)
+    in_progress_count = serializers.IntegerField(read_only=True)
+    resolved_count = serializers.IntegerField(read_only=True)
+    rejected_count = serializers.IntegerField(read_only=True)
+
+    class Meta(ResidentReadSerializer.Meta):
+        fields = ResidentReadSerializer.Meta.fields + [
+            "pending_count", "in_progress_count", "resolved_count", "rejected_count"
+        ]
+
+
+class OfficialCreateSerializer(ResidentWriteSerializer):
+    password = serializers.CharField(write_only=True, trim_whitespace=False, min_length=8)
+    confirm_password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    class Meta(ResidentWriteSerializer.Meta):
+        fields = ResidentWriteSerializer.Meta.fields + ["username", "password", "confirm_password"]
+        extra_kwargs = {"username": {"max_length": 20}, "email": {"required": True, "allow_blank": False}}
+
+    def validate(self, attrs):
+        if attrs["password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError({"confirm_password": "Passwords do not match."})
+        try:
+            validate_password(attrs["password"], user=User(
+                username=attrs["username"], full_name=attrs["full_name"], email=attrs["email"]))
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": exc.messages})
+        return attrs
+
+    def create(self, validated_data):
+        validated_data.pop("confirm_password")
+        return User.objects.create_user(role="official", is_staff=False, is_superuser=False, **validated_data)

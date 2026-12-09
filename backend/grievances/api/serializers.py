@@ -37,7 +37,7 @@ class GrievanceUpdateSerializer(serializers.ModelSerializer):
 
 class GrievanceManagementWriteSerializer(serializers.ModelSerializer):
     assigned_to = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.filter(role__in=["official", "admin"]),
+        queryset=User.objects.filter(role__in=["official", "admin"], is_active=True),
         required=False, allow_null=True
     )
 

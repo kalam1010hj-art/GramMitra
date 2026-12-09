@@ -52,3 +52,47 @@ class ResidentManagementTests(APITestCase):
         self.assertEqual(self.client.patch(self.detail, {"is_active": True}, format="json").status_code, 200)
         self.resident.refresh_from_db()
         self.assertTrue(self.resident.is_active)
+
+
+class OfficialManagementTests(ResidentManagementTests):
+    def setUp(self):
+        super().setUp()
+        self.official_url = "/accounts/manage-officials/"
+        self.official = self.users["official"]
+        self.official_detail = f"{self.official_url}{self.official.pk}/"
+
+    def test_official_creation_and_permissions(self):
+        payload = {"username": "new-official", "full_name": "New Official",
+                   "email": "new@example.test", "phone": "9000000099",
+                   "password": "T3st-Only!LongPassword", "confirm_password": "T3st-Only!LongPassword"}
+        for role in ("official", "resident"):
+            self.auth(role)
+            self.assertEqual(self.client.get(self.official_url).status_code, 403)
+            self.assertEqual(self.client.post(self.official_url, payload, format="json").status_code, 403)
+            self.assertEqual(self.client.patch(self.official_detail, {"is_active": False}, format="json").status_code, 403)
+        self.auth("admin")
+        self.assertEqual(self.client.post(self.official_url, {**payload, "role": "admin"}, format="json").status_code, 400)
+        response = self.client.post(self.official_url, payload, format="json")
+        self.assertEqual(response.status_code, 201)
+        official = get_user_model().objects.get(username="new-official")
+        self.assertEqual(official.role, "official")
+        self.assertFalse(official.is_staff)
+        self.assertTrue(official.check_password(payload["password"]))
+        self.assertNotIn("password", response.data)
+
+    def test_workload_and_deactivation(self):
+        self.auth("admin")
+        token = Token.objects.create(user=self.official)
+        grievance = Grievance.objects.create(user=self.resident, assigned_to=self.official,
+            title="Road", description="Repair", category="ROAD", reference_id="GRV-TEST000003")
+        response = self.client.get(self.official_detail)
+        self.assertEqual(response.data["pending_count"], 1)
+        self.assertEqual(self.client.patch(self.official_detail, {"is_active": False}, format="json").status_code, 400)
+        grievance.status = "RESOLVED"
+        grievance.save()
+        response = self.client.patch(self.official_detail, {"is_active": False}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["resolved_count"], 1)
+        self.assertFalse(Token.objects.filter(key=token.key).exists())
+        self.assertTrue(Grievance.objects.filter(pk=grievance.pk).exists())
+        self.assertEqual(self.client.patch(self.official_detail, {"is_active": True}, format="json").status_code, 200)

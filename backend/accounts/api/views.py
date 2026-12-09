@@ -127,3 +127,74 @@ class ManageResidentDetailsView(APIView):
                 Token.objects.filter(user=resident).delete()
             result = ResidentReadSerializer(resident_queryset().get(pk=pk)).data
         return Response(result)
+
+
+from .serializers import OfficialReadSerializer, OfficialCreateSerializer
+from grievances.models import Grievance
+
+
+def official_queryset():
+    return User.objects.filter(role="official").annotate(
+        grievance_count=Count("assigned_grievances"),
+        pending_count=Count("assigned_grievances", filter=Q(assigned_grievances__status="PENDING")),
+        in_progress_count=Count("assigned_grievances", filter=Q(assigned_grievances__status="IN_PROGRESS")),
+        resolved_count=Count("assigned_grievances", filter=Q(assigned_grievances__status="RESOLVED")),
+        rejected_count=Count("assigned_grievances", filter=Q(assigned_grievances__status="REJECTED")),
+    )
+
+
+class ManageOfficialsView(APIView):
+    permission_classes = [IsResidentManager]
+
+    def get(self, request):
+        officials = official_queryset()
+        stats = User.objects.filter(role="official").aggregate(
+            total=Count("id"), active=Count("id", filter=Q(is_active=True)),
+            inactive=Count("id", filter=Q(is_active=False)))
+        search = request.query_params.get("search", "").strip()
+        if search:
+            officials = officials.filter(Q(full_name__icontains=search) |
+                Q(username__icontains=search) | Q(email__icontains=search) | Q(phone__icontains=search))
+        state = request.query_params.get("status", "")
+        if state not in ("", "active", "inactive"):
+            raise ValidationError({"status": "Invalid account status."})
+        if state:
+            officials = officials.filter(is_active=state == "active")
+        ward = request.query_params.get("ward", "").strip()
+        if ward:
+            if not ward.isascii() or not ward.isdecimal() or len(ward) > 9:
+                raise ValidationError({"ward": "Enter a valid ward number."})
+            officials = officials.filter(ward_number=int(ward))
+        paginator = ResidentPagination()
+        page = paginator.paginate_queryset(officials.order_by("-created_at", "-pk"), request)
+        response = paginator.get_paginated_response(OfficialReadSerializer(page, many=True).data)
+        response.data["stats"] = stats
+        return response
+
+    def post(self, request):
+        serializer = OfficialCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            official = serializer.save()
+        return Response(OfficialReadSerializer(official_queryset().get(pk=official.pk)).data, status=201)
+
+
+class ManageOfficialDetailsView(APIView):
+    permission_classes = [IsResidentManager]
+
+    def get(self, request, pk):
+        return Response(OfficialReadSerializer(get_object_or_404(official_queryset(), pk=pk)).data)
+
+    def patch(self, request, pk):
+        with transaction.atomic():
+            official = get_object_or_404(User.objects.select_for_update(), pk=pk, role="official")
+            serializer = ResidentWriteSerializer(official, data=request.data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            if serializer.validated_data.get("is_active") is False and official.is_active:
+                if Grievance.objects.filter(assigned_to=official, status__in=["PENDING", "IN_PROGRESS"]).exists():
+                    raise ValidationError({"is_active": "Reassign or resolve open grievances before deactivating this official."})
+            serializer.save()
+            if not official.is_active:
+                Token.objects.filter(user=official).delete()
+            result = OfficialReadSerializer(official_queryset().get(pk=pk)).data
+        return Response(result)

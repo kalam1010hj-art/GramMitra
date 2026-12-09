@@ -168,7 +168,7 @@ class ManageGrievanceDetailsView(APIView):
         
             User = get_user_model()
             grievance = get_object_or_404(Grievance, id=pk)
-            officialUsers = User.objects.filter(role__in = ["official","admin"])
+            officialUsers = User.objects.filter(role__in = ["official","admin"], is_active=True)
             self.check_object_permissions(request,grievance)
             userSerializer = UserSerializer(officialUsers,many = True)
             serializer = ManageGrievanceSerializer(grievance)
@@ -184,8 +184,16 @@ class ManageGrievanceDetailsView(APIView):
             self.check_object_permissions(request, grievance)
             serializer = GrievanceManagementWriteSerializer(grievance, data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
-            serializer.save()
-        official_users = get_user_model().objects.filter(role__in=["official", "admin"])
+            assignee = serializer.validated_data.get("assigned_to")
+            if assignee is not None:
+                assignee = get_user_model().objects.select_for_update().get(pk=assignee.pk)
+                if not assignee.is_active or assignee.role not in ("official", "admin"):
+                    from rest_framework.exceptions import ValidationError
+                    raise ValidationError({"assigned_to": "Choose an active official or admin."})
+                serializer.save(assigned_to=assignee)
+            else:
+                serializer.save()
+        official_users = get_user_model().objects.filter(role__in=["official", "admin"], is_active=True)
         return Response({"grievances": ManageGrievanceSerializer(grievance).data,
                          "official_users": UserSerializer(official_users, many=True).data})
 

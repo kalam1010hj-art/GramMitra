@@ -1,0 +1,157 @@
+import { useContext, useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import { AuthContext } from "../../../context/AuthProvider";
+import { getOfficials, getOfficial, patchOfficial, createOfficial } from "../../services/officialManagement";
+import styles from "../../modules/ManageResidents.module.css";
+
+const initial = { search: "", status: "", ward: "" };
+const errorText = error => {
+  const data = error.response?.data;
+  if (typeof data?.detail === "string") return data.detail;
+  if (data && typeof data === "object") return Object.entries(data).map(([key, value]) => key + ": " + (Array.isArray(value) ? value.join(" ") : String(value))).join(" ");
+  return "Unable to complete the request. Please try again.";
+};
+
+export default function ManageOfficials() {
+  const { user, IsAuthenticated } = useContext(AuthContext);
+  if (!IsAuthenticated) return <Navigate to="/login/" replace />;
+  if (user?.role !== "admin") return <Navigate to="/dashboard" replace />;
+  return <OfficialDirectory />;
+}
+
+function OfficialDirectory() {
+  const [draft, setDraft] = useState(initial);
+  const [query, setQuery] = useState(initial);
+  const [page, setPage] = useState(1);
+  const [revision, refresh] = useState(0);
+  const [result, setResult] = useState({ results: [], stats: {}, count: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [creating, setCreating] = useState(false);
+  const [detailBusy, setDetailBusy] = useState(false);
+  const [detailError, setDetailError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    setError("");
+    getOfficials({ ...query, page }).then(({ data }) => {
+      if (current) setResult(data);
+    }).catch(err => { if (current) setError(errorText(err)); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, [query, page, revision]);
+
+  async function open(id) {
+    setCreating(false);
+    setDetailBusy(true);
+    setDetailError("");
+    setNotice("");
+    try {
+      const { data } = await getOfficial(id);
+      setSelected(data);
+    } catch (err) { setDetailError(errorText(err)); }
+    finally { setDetailBusy(false); }
+  }
+
+  async function save(payload) {
+    if (!selected || detailBusy) return;
+    if (payload.is_active === false && selected.is_active &&
+        !window.confirm("Deactivate this official and revoke their login token? Open grievances must be reassigned or resolved first.")) return;
+    setDetailBusy(true);
+    setDetailError("");
+    setNotice("");
+    try {
+      const { data } = await patchOfficial(selected.id, payload);
+      setSelected(data);
+      setNotice("Official details saved.");
+      setPage(1);
+      refresh(value => value + 1);
+    } catch (err) { setDetailError(errorText(err)); }
+    finally { setDetailBusy(false); }
+  }
+
+  async function create(payload) {
+    if (detailBusy) return;
+    setDetailBusy(true);
+    setDetailError("");
+    setNotice("");
+    try {
+      await createOfficial(payload);
+      setCreating(false);
+      setNotice("Official account created.");
+      setPage(1);
+      refresh(value => value + 1);
+    } catch (err) { setDetailError(errorText(err)); }
+    finally { setDetailBusy(false); }
+  }
+
+  return <main className={styles.page}>
+    <header><h1>Manage Officials</h1><p>Review official accounts, ward assignments and grievance workload.</p><button disabled={detailBusy} onClick={() => { setSelected(null); setCreating(true); setDetailError(""); setNotice(""); }}>Add official</button></header>
+    <div className={styles.stats}>
+      {["total", "active", "inactive"].map(key => <article key={key}><span>{key} officials</span><strong>{result.stats?.[key] ?? "—"}</strong></article>)}
+    </div>
+    <form className={styles.filters} onSubmit={event => { event.preventDefault(); setPage(1); setQuery({ ...draft }); }}>
+      <label>Search<input value={draft.search} onChange={e => setDraft({ ...draft, search: e.target.value })} placeholder="Name, username, phone or email" /></label>
+      <label>Status<select value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value })}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+      <label>Ward<input type="number" min="0" max="999999999" value={draft.ward} onChange={e => setDraft({ ...draft, ward: e.target.value })} /></label>
+      <button type="submit">Apply filters</button><button type="button" onClick={() => { setDraft(initial); setQuery({ ...initial }); setPage(1); }}>Reset</button>
+    </form>
+    {detailError && <p role="alert" className={styles.error}>{detailError}</p>}
+    {notice && <p role="status" className={styles.success}>{notice}</p>}
+    {creating && <CreateOfficialForm busy={detailBusy} onSave={create} onClose={() => setCreating(false)} />}
+    {selected && <OfficialEditor key={selected.id + ":" + revision} official={selected} busy={detailBusy} onSave={save} onClose={() => { setSelected(null); setDetailError(""); }} />}
+    <section className={styles.card} aria-busy={loading}>
+      {loading ? <p role="status">Loading officials…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => refresh(value => value + 1)}>Retry</button></div> : !result.results.length ? <p>No matching officials.</p> :
+      <div className={styles.tableWrap}><table><thead><tr><th>Official</th><th>Contact</th><th>Ward</th><th>Assigned</th><th>Open</th><th>Resolved</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      {result.results.map(official => <tr key={official.id}><td><strong>{official.full_name}</strong><small>@{official.username}</small></td><td>{official.phone}<small>{official.email}</small></td><td>{official.ward_number ?? "—"}</td><td>{official.grievance_count}</td><td>{official.pending_count + official.in_progress_count}</td><td>{official.resolved_count}</td><td><span className={official.is_active ? styles.active : styles.inactive}>{official.is_active ? "Active" : "Inactive"}</span></td><td><button disabled={detailBusy} onClick={() => open(official.id)}>Manage</button></td></tr>)}
+      </tbody></table></div>}
+      {!loading && !error && <footer className={styles.actions}><span>{result.count} matching officials · Page {page}</span><button disabled={!result.previous} onClick={() => setPage(value => value - 1)}>Previous</button><button disabled={!result.next} onClick={() => setPage(value => value + 1)}>Next</button></footer>}
+    </section>
+  </main>;
+}
+
+function OfficialEditor({ official, busy, onSave, onClose }) {
+  const [form, setForm] = useState({ full_name: official.full_name, email: official.email, phone: official.phone, ward_number: official.ward_number ?? "", is_active: official.is_active });
+  const change = e => setForm(prev => ({ ...prev, [e.target.name]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+  return <form className={styles.card} onSubmit={e => { e.preventDefault(); onSave({ ...form, full_name: form.full_name.trim(), ward_number: form.ward_number === "" ? null : Number(form.ward_number) }); }}>
+    <h2>Official details</h2><p>@{official.username} · Registered {new Date(official.created_at).toLocaleDateString("en-IN")} · {official.grievance_count} assigned · {official.pending_count} pending · {official.in_progress_count} in progress · {official.resolved_count} resolved · {official.rejected_count} rejected</p>
+    <fieldset disabled={busy} className={styles.editor}>
+      <label>Full name<input name="full_name" value={form.full_name} onChange={change} required maxLength={150} /></label>
+      <label>Email<input name="email" type="email" value={form.email} onChange={change} /></label>
+      <label>Phone<input name="phone" value={form.phone} onChange={change} required maxLength={15} /></label>
+      <label>Ward<input name="ward_number" type="number" min="0" max="999999999" value={form.ward_number} onChange={change} /></label>
+      <label className={styles.checkbox}><input name="is_active" type="checkbox" checked={form.is_active} onChange={change} /> Active account</label>
+      <div className={styles.actions}><button type="button" onClick={onClose}>Close</button><button type="submit">{busy ? "Saving…" : "Save official"}</button></div>
+    </fieldset>
+  </form>;
+}
+
+function CreateOfficialForm({ busy, onSave, onClose }) {
+  const [form, setForm] = useState({ username: "", full_name: "", email: "", phone: "", ward_number: "", password: "", confirm_password: "" });
+  const change = e => setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const [error, setError] = useState("");
+  function submit(e) {
+    e.preventDefault();
+    if (busy) return;
+    if (form.password !== form.confirm_password) { setError("Passwords do not match."); return; }
+    setError("");
+    onSave({ ...form, ward_number: form.ward_number === "" ? null : Number(form.ward_number) });
+  }
+  return <form className={styles.card} onSubmit={submit}>
+    <h2>Create official account</h2><p>Set an initial password and share it securely with the official.</p>
+    <fieldset disabled={busy} className={styles.editor}>
+      <label>Username<input name="username" value={form.username} onChange={change} required maxLength={20} autoComplete="off" /></label>
+      <label>Full name<input name="full_name" value={form.full_name} onChange={change} required maxLength={150} /></label>
+      <label>Email<input name="email" type="email" value={form.email} onChange={change} required /></label>
+      <label>Phone<input name="phone" value={form.phone} onChange={change} required maxLength={15} /></label>
+      <label>Ward<input name="ward_number" type="number" min="0" max="999999999" value={form.ward_number} onChange={change} /></label>
+      <label>Initial password<input name="password" type="password" autoComplete="new-password" minLength={8} value={form.password} onChange={change} required /></label>
+      <label>Confirm password<input name="confirm_password" type="password" autoComplete="new-password" value={form.confirm_password} onChange={change} required /></label>
+      {error && <p role="alert" className={styles.error}>{error}</p>}
+      <div className={styles.actions}><button type="button" onClick={onClose}>Cancel</button><button type="submit">{busy ? "Creating…" : "Create official"}</button></div>
+    </fieldset>
+  </form>;
+}
