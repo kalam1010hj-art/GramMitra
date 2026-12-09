@@ -4,12 +4,15 @@ from ..models import Notice
 
 
 class NoticeSerializer(serializers.ModelSerializer):
+    """Define the API data representation and validation for Notice."""
     class Meta:
+        """Declare model fields and serializer options."""
         model = Notice
         fields = "__all__"
         read_only_fields = ["id", "published_at"]
 
     def validate_attachment(self, value):
+        """Handle validate attachment for this API."""
         if value is None:
             return value
         if value.size > 10 * 1024 * 1024:

@@ -145,38 +145,42 @@ function handleGrievanceUpdate(id, data) {
     setEditing(true);
   }
 
-  async function saveEdit(payload) {
+  function saveEdit(payload) {
     if (!isAdmin || busy) return;
     setActionBusy(true);
     setActionError(null);
     setActionSuccess(null);
-    try {
-      const { data } = await patchGrievance(id, payload);
+    return patchGrievance(id, payload)
+      .then(({ data }) => {
       setGrievance(data.grievances);
       setOfficials(data.official_users ?? []);
       setEditing(false);
       setActionSuccess("Complaint details saved.");
-    } catch (err) {
+      })
+      .catch(err => {
       setActionError(getErrorMessage(err));
-    } finally {
+    })
+      .finally(() => {
       setActionBusy(false);
-    }
+    });
   }
 
-  async function handleDelete() {
+  function handleDelete() {
     if (!isAdmin || busy) return;
     if (!window.confirm("Permanently delete this grievance and all its updates? This cannot be undone.")) return;
     setActionBusy(true);
     setActionError(null);
     setActionSuccess(null);
-    try {
-      await deleteGrievance(id);
+    return deleteGrievance(id)
+      .then(() => {
       navigate("/dashboard/grievances", { replace: true });
-    } catch (err) {
+      })
+      .catch(err => {
       setActionError(getErrorMessage(err));
-    } finally {
+    })
+      .finally(() => {
       setActionBusy(false);
-    }
+    });
   }
 
   // Initial loading

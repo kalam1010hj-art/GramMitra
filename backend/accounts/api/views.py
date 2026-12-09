@@ -8,10 +8,12 @@ from rest_framework.authtoken.models import Token
 
 
 class LoginView(APIView):
+    """Handle login requests."""
 
     
 
     def post(self,request):
+        """Validate submitted data and create the requested record."""
         serializer = LoginSerializer(data = request.data)
     
         if serializer.is_valid():
@@ -28,8 +30,10 @@ class LoginView(APIView):
 
 
 class RegisterView(APIView):
+    """Handle register requests."""
 
     def post(self,request):
+        """Validate submitted data and create the requested record."""
         serializer = RegisterSerializer(data = request.data)
         print(request.data)
         if serializer.is_valid():
@@ -38,8 +42,10 @@ class RegisterView(APIView):
         else:
             return Response({"error":serializer.errors,"detail":"Data is Invalid"},status=400)
 class ProfileEditView(APIView):
+    """Handle profile edit requests."""
     permission_classes = [IsAuthenticated]
     def patch(self,request):
+        """Apply partial changes after validation and permission checks."""
         user = request.user
         print("user : ",user)
         serializer = ProfileSerializer(instance = user,data =request.data,partial = True)
@@ -64,25 +70,31 @@ from .serializers import ResidentReadSerializer, ResidentWriteSerializer
 
 
 class IsResidentManager(BasePermission):
+    """Handle is resident manager requests."""
     def has_permission(self, request, view):
+        """Check whether the current user may access this endpoint."""
         return bool(request.user.is_authenticated and request.user.is_active
                     and request.user.role == "admin")
 
 
 class ResidentPagination(PageNumberPagination):
+    """Handle resident pagination requests."""
     page_size = 10
     page_size_query_param = "page_size"
     max_page_size = 50
 
 
 def resident_queryset():
+    """Select resident accounts and annotate grievance counts."""
     return User.objects.filter(role="resident").annotate(grievance_count=Count("grievances"))
 
 
 class ManageResidentsView(APIView):
+    """Handle manage residents requests."""
     permission_classes = [IsResidentManager]
 
     def get(self, request):
+        """Retrieve records and return serialized data."""
         residents = resident_queryset()
         stats = residents.aggregate(total=Count("id"),
                                     active=Count("id", filter=Q(is_active=True)),
@@ -111,13 +123,16 @@ class ManageResidentsView(APIView):
 
 
 class ManageResidentDetailsView(APIView):
+    """Handle manage resident details requests."""
     permission_classes = [IsResidentManager]
 
     def get(self, request, pk):
+        """Retrieve records and return serialized data."""
         resident = get_object_or_404(resident_queryset(), pk=pk)
         return Response(ResidentReadSerializer(resident).data)
 
     def patch(self, request, pk):
+        """Apply partial changes after validation and permission checks."""
         with transaction.atomic():
             resident = get_object_or_404(User.objects.select_for_update(), pk=pk, role="resident")
             serializer = ResidentWriteSerializer(resident, data=request.data, partial=True)
@@ -134,6 +149,7 @@ from grievances.models import Grievance
 
 
 def official_queryset():
+    """Select official accounts and annotate assigned workload."""
     return User.objects.filter(role="official").annotate(
         grievance_count=Count("assigned_grievances"),
         pending_count=Count("assigned_grievances", filter=Q(assigned_grievances__status="PENDING")),
@@ -144,9 +160,11 @@ def official_queryset():
 
 
 class ManageOfficialsView(APIView):
+    """Handle manage officials requests."""
     permission_classes = [IsResidentManager]
 
     def get(self, request):
+        """Retrieve records and return serialized data."""
         officials = official_queryset()
         stats = User.objects.filter(role="official").aggregate(
             total=Count("id"), active=Count("id", filter=Q(is_active=True)),
@@ -172,6 +190,7 @@ class ManageOfficialsView(APIView):
         return response
 
     def post(self, request):
+        """Validate submitted data and create the requested record."""
         serializer = OfficialCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
@@ -180,12 +199,15 @@ class ManageOfficialsView(APIView):
 
 
 class ManageOfficialDetailsView(APIView):
+    """Handle manage official details requests."""
     permission_classes = [IsResidentManager]
 
     def get(self, request, pk):
+        """Retrieve records and return serialized data."""
         return Response(OfficialReadSerializer(get_object_or_404(official_queryset(), pk=pk)).data)
 
     def patch(self, request, pk):
+        """Apply partial changes after validation and permission checks."""
         with transaction.atomic():
             official = get_object_or_404(User.objects.select_for_update(), pk=pk, role="official")
             serializer = ResidentWriteSerializer(official, data=request.data, partial=True)

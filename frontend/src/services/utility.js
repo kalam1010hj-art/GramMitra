@@ -1,6 +1,8 @@
-import axios from "axios"
-const URL = import.meta.env.VITE_API_URL
+import axios from "axios";
 
-function getUtility(){
-   return axios.get(`${URL}/utility`)
-} export default getUtility;
+const URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/?$/, "/");
+
+// Retrieve only public, active utilities and their enabled schedules.
+export default function getUtility() {
+  return axios.get(URL + "utility/");
+}

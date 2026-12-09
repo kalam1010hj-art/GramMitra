@@ -21,6 +21,7 @@ import ManageResidents from "./dashboard/pages/residents/ManageResidents"
 import ManageOfficials from "./dashboard/pages/officials/ManageOfficials"
 import ManageSchemes from "./dashboard/pages/schemes/ManageSchemes"
 import ManageNotices from "./dashboard/pages/notices/ManageNotices"
+import ManageUtilities from "./dashboard/pages/utilities/ManageUtilities"
 function App(){
 
   return (
@@ -47,6 +48,7 @@ function App(){
               <Route path="officials" element={<ManageOfficials />} />
               <Route path="schemes" element={<ManageSchemes />} />
               <Route path="notices" element={<ManageNotices />} />
+              <Route path="utilities" element={<ManageUtilities />} />
               <Route path="assigned-grievances" element={<ManageGrievances />} />
               <Route path="grievances/" element={<ManageGrievances />} />
               <Route path="grievances/:id" element={<ManageGrievanceDetails />} />

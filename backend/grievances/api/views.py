@@ -14,9 +14,11 @@ from .pagination import grievnacePagination
 from django.contrib.auth import get_user_model
 
 class GrievanceView(APIView):
+    """Handle grievance requests."""
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get(self,request):
+        """Retrieve records and return serialized data."""
         grievances = Grievance.objects.all()
         search = request.query_params.get("search","").strip()
         category = request.query_params.get("category")
@@ -33,6 +35,7 @@ class GrievanceView(APIView):
         return paginator.get_paginated_response(serializer.data)
 
     def post(self,request):
+        """Validate submitted data and create the requested record."""
         serializer = GrievanceSerializer(data=request.data)
         user = request.user
         print(user)
@@ -45,10 +48,12 @@ class GrievanceView(APIView):
     
 
 class GrievanceDetailsView(APIView):
+   """Handle grievance details requests."""
 
    permission_classes = [GrievancePermissions]
 
    def get(self,request,pk):
+       """Retrieve records and return serialized data."""
        grievance = get_object_or_404(Grievance, id=pk)
        serializer = GrievanceDetailsSerializer(grievance)
        return Response(serializer.data)
@@ -57,6 +62,7 @@ class GrievanceDetailsView(APIView):
    
 
    def patch(self,request,pk):
+       """Apply partial changes after validation and permission checks."""
        grievance = get_object_or_404(Grievance, id=pk)
        self.check_object_permissions(request, grievance)
        serializer = GrievanceSerializer(grievance,data=request.data,partial = True)
@@ -69,9 +75,11 @@ class GrievanceDetailsView(APIView):
 # view for handling Grievance updates these updates are only allowed for assigned official and admin to update ,delete  and post
 
 class GrievanceUpdateView(APIView):
+    """Handle grievance update requests."""
     permission_classes = [ManageGrievancePermissions]
 
     def post(self, request, pk=None):
+        """Validate submitted data and create the requested record."""
         serializer = GrievanceUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
@@ -96,8 +104,10 @@ class GrievanceUpdateView(APIView):
 
 
 class GrievanceUpdateDetailsView(APIView):
+    """Handle grievance update details requests."""
     permission_classes = [ManageGrievancePermissions]
     def patch(self,request,pk):
+        """Apply partial changes after validation and permission checks."""
         grievanceUpdate = GrievanceUpdates.objects.get(id=pk)
         serializer = GrievanceUpdateSerializer(grievanceUpdate,data = request.data,partial = True)
         if serializer.is_valid():
@@ -106,6 +116,7 @@ class GrievanceUpdateDetailsView(APIView):
         return Response(serializer.errors,status=400)
 
     def delete(self,request,pk):
+        """Remove the requested record and return the appropriate response."""
         grievanceUpdate = GrievanceUpdates.objects.get(id=pk)
         grievanceUpdate.delete()
         return Response({"message":"Deleted successFully"},status=201)
@@ -118,8 +129,10 @@ class GrievanceUpdateDetailsView(APIView):
 
 # This view is used manage Grievances and provides overview of the grievances and send list of grievances and stats of grievances as response to frontend.
 class ManageGrievanceView(APIView):
+    """Handle manage grievance requests."""
     permission_classes = [ManageGrievancePermissions]
     def get(self,request):
+        """Retrieve records and return serialized data."""
         category = request.query_params.get("category",None)
         status = request.query_params.get("status",None)
         priority = request.query_params.get("priority",None)
@@ -162,9 +175,11 @@ class ManageGrievanceView(APIView):
 
 
 class ManageGrievanceDetailsView(APIView):
+    """Handle manage grievance details requests."""
     permission_classes = [ManageGrievancePermissions]
     
     def get(self,request,pk):
+            """Retrieve records and return serialized data."""
         
             User = get_user_model()
             grievance = get_object_or_404(Grievance, id=pk)
@@ -177,6 +192,7 @@ class ManageGrievanceDetailsView(APIView):
                 "official_users":userSerializer.data
             })
     def patch(self, request, pk):
+        """Apply partial changes after validation and permission checks."""
         if request.user.role != "admin":
             raise PermissionDenied("Only admins can edit grievance details.")
         with transaction.atomic():
@@ -198,6 +214,7 @@ class ManageGrievanceDetailsView(APIView):
                          "official_users": UserSerializer(official_users, many=True).data})
 
     def delete(self, request, pk):
+        """Remove the requested record and return the appropriate response."""
         if request.user.role != "admin":
             raise PermissionDenied("Only admins can delete grievances.")
         with transaction.atomic():
