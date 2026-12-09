@@ -1,51 +1,97 @@
+from django.db.models import Q, Count
+from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.permissions import AllowAny, BasePermission
+from rest_framework.exceptions import ValidationError
 from .serializers import NoticeSerializer
 from ..models import Notice
-from django.db.models import Q
 from .pagination import NoticePagination
 
 
-# This view is used for Notice Page  to display all available notices in the Database.
-# And also used for Notice Tricker component to display important notices
+class IsNoticeAdmin(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user.is_authenticated and user.is_active and user.role == "admin")
+
+
+def filtered_notices(request):
+    notices = Notice.objects.all()
+    search = request.query_params.get("search", "").strip()
+    if search:
+        notices = notices.filter(Q(title__icontains=search) | Q(description__icontains=search))
+    return notices.order_by("-published_at", "-pk")
+
+
+def serialize(notices, request, many=False):
+    return NoticeSerializer(notices, many=many, context={"request": request})
+
 
 class NoticeView(APIView):
+    permission_classes = [AllowAny]
 
-    def get(self,request):
-        notices = Notice.objects.all()
-        search = request.query_params.get("search",None)
-        if search:
-            notices = Notice.objects.filter(Q(title__icontains = search)| Q(description__icontains = search))
+    def get(self, request):
         paginator = NoticePagination()
-        page = paginator.paginate_queryset(notices,request)
-        serializer = NoticeSerializer(page,many = True)
-        return paginator.get_paginated_response(serializer.data)
+        page = paginator.paginate_queryset(filtered_notices(request), request)
+        return paginator.get_paginated_response(serialize(page, request, many=True).data)
+
 
 class NoticeDetailsView(APIView):
-    def get(self,request,pk):
-       try:
-           notice = Notice.objects.get(id=pk )
-           serializer = NoticeSerializer(notice)
-           return Response(serializer.data)
-       except Notice.DoesNotExist:
-           return Response({"details":"Notice doesn't exist."},status=404)
+    permission_classes = [AllowAny]
+
+    def get(self, request, pk):
+        return Response(serialize(get_object_or_404(Notice, pk=pk), request).data)
+
 
 class NoticeTricker(APIView):
+    permission_classes = [AllowAny]
 
-    def get(self,request):
-        notices = Notice.objects.filter(display_it=True)
-        serializer = NoticeSerializer(notices,many = True)
+    def get(self, request):
+        notices = Notice.objects.filter(display_it=True).order_by("-published_at", "-pk")
+        return Response(serialize(notices, request, many=True).data)
+
+
+class ManageNoticesView(APIView):
+    permission_classes = [IsNoticeAdmin]
+
+    def get(self, request):
+        stats = Notice.objects.aggregate(total=Count("id"),
+            important=Count("id", filter=Q(is_important=True)),
+            ticker=Count("id", filter=Q(display_it=True)))
+        notices = filtered_notices(request)
+        for param, field in [("important", "is_important"), ("ticker", "display_it")]:
+            value = request.query_params.get(param, "")
+            if value not in ("", "true", "false"):
+                raise ValidationError({param: "Use true or false."})
+            if value:
+                notices = notices.filter(**{field: value == "true"})
+        paginator = NoticePagination()
+        paginator.page_size = 10
+        page = paginator.paginate_queryset(notices, request)
+        response = paginator.get_paginated_response(serialize(page, request, many=True).data)
+        response.data["stats"] = stats
+        return response
+
+    def post(self, request):
+        serializer = NoticeSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=201)
+
+
+class ManageNoticeDetailsView(APIView):
+    permission_classes = [IsNoticeAdmin]
+
+    def get(self, request, pk):
+        return Response(serialize(get_object_or_404(Notice, pk=pk), request).data)
+
+    def patch(self, request, pk):
+        notice = get_object_or_404(Notice, pk=pk)
+        serializer = NoticeSerializer(notice, data=request.data, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
         return Response(serializer.data)
 
-
-
-
-
-
-
-
-
-
-
-    
-
+    def delete(self, request, pk):
+        get_object_or_404(Notice, pk=pk).delete()
+        return Response(status=204)
