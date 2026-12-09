@@ -983,3 +983,5 @@
   }
 
 }
+/* Staff dashboard shortcut is visible on desktop and in the mobile header/menu. */
+.dashboardShortcut,.mobileDashboardShortcut{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;box-sizing:border-box;border-radius:9px;background:#047857;color:#fff;text-decoration:none;font-size:13px;font-weight:650;white-space:nowrap}.mobileDashboardShortcut{width:40px;min-height:40px;padding:0;flex-shrink:0}.dashboardShortcut:hover,.mobileDashboardShortcut:hover{background:#065f46}@media(max-width:1100px){.desktopActions .dashboardShortcut span{display:none}}@media(max-width:380px){.mobileDashboardShortcut{width:34px;min-height:34px}}

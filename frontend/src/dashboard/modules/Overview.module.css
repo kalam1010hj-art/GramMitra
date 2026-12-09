@@ -1046,3 +1046,9 @@
     animation: none !important;
   }
 }
+/* Recent records use cards instead of a wide mobile table. */
+.refreshRow{display:flex;justify-content:flex-end}.refreshRow button{min-height:44px;padding:10px 16px;border:1px solid #15803d;background:white;color:#15803d;border-radius:8px;font:inherit;cursor:pointer}.refreshRow button:disabled{opacity:.6}
+.recentGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+.recentCard{min-width:0;padding:18px;background:white;border:1px solid var(--border);border-radius:14px;display:grid;gap:10px;overflow-wrap:anywhere}
+.recentCard small,.recentCard p{color:var(--text-secondary);font-size:12px}.recentCard h3{font-size:15px}.recentBadges{display:flex;gap:8px;flex-wrap:wrap}.recentCard .viewButton{min-height:44px;justify-content:center}
+@media(max-width:480px){.overview{padding:0}.statsGrid,.villageGrid,.actionsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.recentGrid{grid-template-columns:1fr}.statCard,.villageCard,.actionCard{padding:12px}.statValue{font-size:25px}.welcome h1{overflow-wrap:anywhere}}

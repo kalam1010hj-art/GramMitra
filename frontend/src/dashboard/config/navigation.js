@@ -102,13 +102,13 @@ const navigation = [
     items: [
       {
         label: "My Profile",
-        path: "/dashboard/profile",
+        path: "/profile",
         icon: UserRound,
         roles: ["admin", "official"],
       },
       {
-        label: "Settings",
-        path: "/dashboard/settings",
+        label: "Change Password",
+        path: "/profile/change-password",
         icon: Settings,
         roles: ["admin", "official"],
       },

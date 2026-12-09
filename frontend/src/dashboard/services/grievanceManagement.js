@@ -55,3 +55,8 @@ export function postGrievanceUpdate(id, updateData) {
         }
     );
 }
+export function deleteGrievance(id) {
+    return axios.delete(`${URL}grievances/manage-grievance/${id}/details`, {
+        headers: { Authorization: `Token ${localStorage.getItem("token")}` }
+    });
+}

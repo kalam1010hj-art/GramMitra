@@ -1,3 +1,4 @@
+import ScrollTarget from "./ScrollTarget";
 import { useEffect, useState } from "react";
 import styles from "../modules/GrievanceManagement.module.css";
 
@@ -23,14 +24,12 @@ function GrievanceManagement({
 }) {
   const [manageData, setManagingData] = useState({
     priority: "",
-    status: "",
     assigned_to_id: "",
   });
   console.log("ManageData", manageData);
   useEffect(() => {
     setManagingData({
       priority: grievance.priority ?? "",
-      status: grievance.status ?? "",
       assigned_to_id: grievance.assigned_to?.id ?? "",
     });
   }, [grievance]);
@@ -46,14 +45,12 @@ function GrievanceManagement({
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmitting) return;
     setSubmitStatus(false)
     setError("")
    
     const payload = {};
 
-    if (manageData.status !== grievance.status) {
-      payload.status = manageData.status;
-    }
 
     if (manageData.priority !== grievance.priority) {
       payload.priority = manageData.priority;
@@ -93,45 +90,26 @@ function GrievanceManagement({
   </section>
 )}
 
-{isSubmitted && (
+{isSubmitted && (<ScrollTarget>
   <section
     className={`${styles.feedback} ${styles.success}`}
     role="status"
   >
     <CheckCircle2 size={19} />
     <span>Grievance updated successfully!</span>
-  </section>
+  </section></ScrollTarget>
 )}
 
-{error && (
+{error && (<ScrollTarget targetKey={error}>
   <section
     className={`${styles.feedback} ${styles.error}`}
     role="alert"
   >
     <AlertCircle size={19} />
     <span>{error}</span>
-  </section>
+  </section></ScrollTarget>
 )}
-      <div>
-        
-        <label htmlFor="status">Status</label>
 
-        <select
-          name="status"
-          id="status"
-          value={manageData.status}
-          onChange={handleOnChange}
-          required
-        >
-          <option value="" disabled>
-            Select status
-          </option>
-          <option value="PENDING">Pending</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="RESOLVED">Resolved</option>
-          <option value="REJECTED">Rejected</option>
-        </select>
-      </div>
 
       <div>
         <label htmlFor="priority">Priority</label>

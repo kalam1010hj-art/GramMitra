@@ -1,4 +1,4 @@
-import { Route,Routes } from "react-router-dom"
+import { Route,Routes,Navigate } from "react-router-dom"
 import Schemes from "./pages/Schemes"
 import SchemeDetails from "./pages/SchemeDetails"
 import Home from "./pages/Home"
@@ -17,6 +17,14 @@ import DashboardLayout from "./dashboard/layouts/DashboardLayout"
 // Grievances Management import
 import ManageGrievances from './dashboard/pages/grievances/ManageGrievances'
 import ManageGrievanceDetails from "./dashboard/pages/grievances/ManageGrievanceDetails"
+import ManageResidents from "./dashboard/pages/residents/ManageResidents"
+import ManageOfficials from "./dashboard/pages/officials/ManageOfficials"
+import ManageSchemes from "./dashboard/pages/schemes/ManageSchemes"
+import ManageNotices from "./dashboard/pages/notices/ManageNotices"
+import ManageUtilities from "./dashboard/pages/utilities/ManageUtilities"
+import Analytics from "./dashboard/pages/Analytics"
+import MyGrievances from "./pages/MyGrievances"
+import ChangePassword from "./pages/ChangePassword"
 function App(){
 
   return (
@@ -32,6 +40,8 @@ function App(){
         <Route path="/notices/:id" element={<NoticeDetails/>}/>
         <Route path="/profile" element={<Profile/>}/>
         <Route path="/profile/edit" element={<EditProfile/>}/>
+        <Route path="/profile/grievances" element={<MyGrievances/>}/>
+        <Route path="/profile/change-password" element={<ChangePassword/>}/>
         <Route path="/grievances" element={<Grievances/>}/>
         <Route path="/grievances/:id" element={<GrievanceDetails/>}/>
         <Route path="/grievances/create" element={<PostGrievance/>}/>
@@ -39,6 +49,15 @@ function App(){
         </Route>
         <Route path="/dashboard" element={<DashboardLayout />}>
              <Route index element={<Overview />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="performance" element={<Analytics personal />} />
+              <Route path="profile" element={<Navigate to="/profile" replace />} />
+              <Route path="residents" element={<ManageResidents />} />
+              <Route path="officials" element={<ManageOfficials />} />
+              <Route path="schemes" element={<ManageSchemes />} />
+              <Route path="notices" element={<ManageNotices />} />
+              <Route path="utilities" element={<ManageUtilities />} />
+              <Route path="assigned-grievances" element={<ManageGrievances />} />
               <Route path="grievances/" element={<ManageGrievances />} />
               <Route path="grievances/:id" element={<ManageGrievanceDetails />} />
         </Route>

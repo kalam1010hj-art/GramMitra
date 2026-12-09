@@ -164,6 +164,7 @@ function SchemeDetails() {
 
   // Format date
   const formatDate = (date) => {
+    if (!date) return "Not specified";
     return new Date(date).toLocaleDateString("en-IN", {
       day: "numeric",
       month: "long",
@@ -208,7 +209,7 @@ function SchemeDetails() {
             <p>{scheme.description}</p>
 
             <div className={styles.heroActions}>
-              <a
+              {scheme.official_website && (<a
                 href={scheme.official_website}
                 target="_blank"
                 rel="noreferrer"
@@ -216,7 +217,7 @@ function SchemeDetails() {
               >
                 Apply Now
                 <ArrowUpRight size={18} />
-              </a>
+              </a>)}
 
               <Link to="/schemes" className={styles.secondaryButton}>
                 <ArrowLeft size={17} />
@@ -426,7 +427,7 @@ function SchemeDetails() {
                 <strong>{formatDate(scheme.end_date)}</strong>
               </div>
 
-              <a
+              {scheme.official_website && (<a
                 href={scheme.official_website}
                 target="_blank"
                 rel="noreferrer"
@@ -434,7 +435,7 @@ function SchemeDetails() {
               >
                 Official Website
                 <ExternalLink size={16} />
-              </a>
+              </a>)}
             </div>
 
             {/* Help card */}

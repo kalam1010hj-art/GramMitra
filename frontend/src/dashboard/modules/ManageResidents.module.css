@@ -1,0 +1,90 @@
+.page{display:grid;gap:20px;color:#1e293b;min-width:0}.page h1,.page h2{margin:0;color:#0f172a}.page header p,.card p{color:#64748b}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.stats article,.card,.filters{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;min-width:0}.stats article span{display:block;text-transform:capitalize;color:#64748b;font-size:14px}.stats article strong{display:block;font-size:30px;margin-top:8px;color:#047857}.filters,.editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}.editor{border:0;padding:0;margin:0}.page label{display:grid;gap:6px;font-weight:600;font-size:14px;min-width:0}.page input:not([type=checkbox]),.page select{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:11px;font:inherit;background:white;color:#1e293b}.page button{border:1px solid #cbd5e1;border-radius:8px;padding:10px 14px;background:#fff;color:#047857;font:inherit;font-weight:600;cursor:pointer}.page button[type=submit]{background:#047857;color:#fff;border-color:#047857}.page button:disabled{opacity:.5;cursor:not-allowed}.tableWrap{overflow-x:auto}.page table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.page th,.page td{padding:14px 10px;border-bottom:1px solid #e2e8f0;overflow-wrap:anywhere}.page th{background:#f8fafc;color:#475569}.page td small{display:block;color:#64748b;margin-top:5px}.active,.inactive{display:inline-block;padding:5px 9px;border-radius:8px;font-size:12px;font-weight:600}.active,.success{background:#ecfdf5;color:#047857}.inactive,.error{background:#fef2f2;color:#b91c1c}.error,.success{padding:12px;border-radius:8px}.actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.actions span{margin-right:auto;color:#64748b;font-size:13px}.page .checkbox{display:flex;align-items:center;gap:8px}@media(max-width:650px){.stats,.filters,.editor{grid-template-columns:1fr}.card,.filters{padding:14px}}
+
+.page textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:11px;font:inherit;resize:vertical;background:white;color:#1e293b}.page td button{margin:3px 0}
+
+.publicButton,.publicDisabled{display:inline-flex;align-items:center;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;margin:3px 0}.publicButton{background:#047857;color:white;text-decoration:none;border:1px solid #047857}.publicButton:hover{background:#065f46}.publicDisabled{background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0}.readOnlyDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.readOnlyDetails div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;min-width:0}.readOnlyDetails dt{font-size:12px;color:#64748b}.readOnlyDetails dd{margin:5px 0 0;font-weight:600;overflow-wrap:anywhere}@media(max-width:650px){.readOnlyDetails{grid-template-columns:1fr}}
+
+/* Keep forms, feedback, and action controls usable on narrow phones. */
+.page fieldset{min-width:0}.page button,.publicButton{min-height:44px;box-sizing:border-box}.page p{overflow-wrap:anywhere}.tableWrap{max-width:100%;overscroll-behavior-inline:contain}.page td:last-child{min-width:120px}@media(max-width:480px){.actions button{flex:1 1 auto}.actions span{flex-basis:100%}.page header h1{font-size:24px}.page input,.page select,.page textarea{font-size:16px}}
+
+
+/* Management tables: desktop keeps a conventional table, with grouped actions.
+   Mobile uses the same markup as labelled cards, avoiding horizontal swiping. */
+.page { grid-template-columns: minmax(0, 1fr); }
+.card { max-width: 100%; box-sizing: border-box; }
+.tableWrap { min-width: 0; width: 100%; }
+.rowActions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.page .rowActions button, .rowActions .publicButton, .rowActions .publicDisabled {
+  margin: 0; white-space: normal; overflow-wrap: anywhere; text-align: center;
+  justify-content: center; max-width: 100%; min-width: 0;
+}
+.attachmentButton {
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-height: 44px; max-width: 100%;
+  padding: 10px 14px; border: 1px solid #047857; border-radius: 8px;
+  background: #ecfdf5; color: #065f46; text-decoration: none;
+  font-size: 14px; font-weight: 600; text-align: center; overflow-wrap: anywhere;
+}
+.attachmentButton:hover { background: #d1fae5; }
+.attachmentButton:focus-visible, .publicButton:focus-visible {
+  outline: 2px solid #047857; outline-offset: 3px;
+}
+.attachmentPanel {
+  display: grid; gap: 12px; align-self: stretch; min-width: 0;
+  padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0;
+  border-radius: 12px; box-sizing: border-box;
+}
+.attachmentTitle { font-size: 13px; font-weight: 600; color: #475569; }
+.attachmentPanel .attachmentButton { justify-self: start; }
+.page input[type=file] { min-width: 0; max-width: 100%; }
+@media (max-width: 900px) {
+  .page .tableWrap { overflow: visible; }
+  .page .tableWrap table, .page .tableWrap tbody { display: block; width: 100%; min-width: 0; }
+  /* Visually hide column headings, retaining them for assistive technology. */
+  .page .tableWrap thead {
+    position: absolute; width: 1px; height: 1px; padding: 0;
+    margin: -1px; overflow: hidden; clip: rect(0,0,0,0);
+    clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .page .tableWrap tbody { display: grid; gap: 14px; }
+  .page .tableWrap tbody tr {
+    display: block; padding: 12px; border: 1px solid #dbe4df;
+    border-radius: 12px; background: #fff; min-width: 0;
+  }
+  .page .tableWrap td {
+    display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    align-items: start; gap: 6px 12px; padding: 10px 0;
+    border-bottom: 1px solid #edf2ef; min-width: 0; max-width: 100%;
+    box-sizing: border-box; overflow-wrap: anywhere;
+  }
+  .page .tableWrap td::before {
+    content: attr(data-label); font-size: 12px; color: #64748b;
+    font-weight: 600; line-height: 1.5; grid-column: 1; grid-row: 1;
+  }
+  .page .tableWrap td > * { grid-column: 2; min-width: 0; }
+  .page .tableWrap td > small { grid-column: 2; margin-top: 0; }
+  .page .tableWrap td > .active, .page .tableWrap td > .inactive { justify-self: start; }
+  .page .tableWrap td:first-child { padding-top: 3px; }
+  .page .tableWrap td:last-child {
+    grid-template-columns: minmax(0,1fr); border-bottom: 0;
+    padding-bottom: 0; min-width: 0;
+  }
+  .page .tableWrap td:last-child > * { grid-column: 1; }
+  .rowActions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); gap: 8px; }
+  .rowActions > * { width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 400px) {
+  .page .tableWrap td { grid-template-columns: minmax(0, 1fr); }
+  .page .tableWrap td > *, .page .tableWrap td > small { grid-column: 1; }
+  .rowActions { grid-template-columns: 1fr; }
+  .attachmentPanel .attachmentButton { width: 100%; }
+}
+
+.cellValue { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .page .tableWrap td > .cellValue { grid-column: 2; grid-row: 1; }
+  .page .tableWrap td:last-child > .rowActions { grid-row: 2; }
+}
+@media (max-width: 400px) {
+  .page .tableWrap td > .cellValue { grid-column: 1; grid-row: 2; }
+}

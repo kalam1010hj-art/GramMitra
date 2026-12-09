@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 import {
   UserRound,
@@ -11,7 +11,6 @@ import {
   ClipboardList,
   ArrowRight,
   CheckCircle2,
-  Clock3,
   Camera,
   Home,
 } from "lucide-react";
@@ -20,7 +19,8 @@ import { AuthContext } from "../context/AuthProvider";
 import styles from "../modules/Profile.module.css";
 
 function Profile() {
-  const { user } = useContext(AuthContext);
+  const { user, IsAuthenticated } = useContext(AuthContext);
+  if (!IsAuthenticated) return <Navigate to="/login/" replace />;
 
   const fullName = user?.full_name || "GramMitra User";
   const username = user?.username || "Not provided";
@@ -55,9 +55,9 @@ function Profile() {
             </p>
           </div>
 
-          <Link to="/" className={styles.homeLink}>
+          <Link to={["admin", "official"].includes(role) ? "/dashboard" : "/"} className={styles.homeLink}>
             <Home size={17} />
-            Back to Home
+            {["admin", "official"].includes(role) ? "Back to Dashboard" : "Back to Home"}
           </Link>
         </div>
 
@@ -105,7 +105,6 @@ function Profile() {
                     type="button"
                     className={styles.editButton}
                    
-                    title="Coming soon"
                   >
                     <Pencil size={16} />
                     Edit Profile
@@ -266,19 +265,9 @@ function Profile() {
                 submitted to your Gram Panchayat.
               </p>
 
-              <div className={styles.comingSoon}>
-                <Clock3 size={16} />
-                Coming Soon
-              </div>
-
-              <button
-                type="button"
-                className={styles.grievanceButton}
-                disabled
-              >
-                View My Grievances
-                <ArrowRight size={17} />
-              </button>
+              <Link to="/profile/grievances" className={styles.grievanceButton}>
+                View My Grievances <ArrowRight size={17} />
+              </Link>
 
             </section>
 
@@ -294,23 +283,23 @@ function Profile() {
 
               <div className={styles.settingsList}>
              
-                <button type="button" >
+                <Link to="/profile/edit" className={styles.settingLink}>
                   <span className={styles.settingLeft}>
                     <Pencil size={18} />
                     Edit Profile
                   </span>
 
                   <ArrowRight size={17} />
-                </button>
+                </Link>
 
-                <button type="button" disabled>
+                <Link to="/profile/change-password" className={styles.settingLink}>
                   <span className={styles.settingLeft}>
                     <LockKeyhole size={18} />
                     Change Password
                   </span>
 
                   <ArrowRight size={17} />
-                </button>
+                </Link>
 
               </div>
 

@@ -1,11 +1,16 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useState, useEffect, useRef, useContext } from "react";
+import { Outlet, useLocation, Navigate } from "react-router-dom";
+import { AuthContext } from "../../context/AuthProvider";
 import Sidebar from "../components/Sidebar";
 import DashboardHeader from "../components/DashboardHeader";
 
 import styles from "../modules/DashboardLayout.module.css";
 
 function DashboardLayout() {
+  const { user, IsAuthenticated } = useContext(AuthContext);
+  const contentRef = useRef(null);
+  const { pathname } = useLocation();
+  useEffect(() => { contentRef.current?.scrollTo({ top: 0, behavior: "instant" }); }, [pathname]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   function toggleSidebar() {
@@ -15,6 +20,10 @@ function DashboardLayout() {
    function closeSidebar() {
     setIsSidebarOpen(false);
   }
+
+  // Prevent returning to protected dashboard pages after signing out.
+  if (!IsAuthenticated) return <Navigate to="/login/" replace />;
+  if (!["admin", "official"].includes(user?.role)) return <Navigate to="/" replace />;
 
   return (
     <div className={styles.dashboard}>
@@ -27,7 +36,7 @@ function DashboardLayout() {
           onToggleSidebar={toggleSidebar}
         />
 
-        <main className={styles.content}>
+        <main ref={contentRef} className={styles.content}>
           <Outlet />
         </main>
 
