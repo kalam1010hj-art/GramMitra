@@ -51,19 +51,20 @@ function NoticeDirectory() {
     setMessage("");
   }
 
-  async function perform(action, text) {
+  function perform(action, text) {
     if (busy) return;
     setBusy(true);
     setActionError("");
     setMessage("");
-    try {
-      await action();
-      setSelected(null);
-      setMessage(text);
-      setPage(1);
-      refresh(v => v + 1);
-    } catch (err) { setActionError(errorText(err)); }
-    finally { setBusy(false); }
+    return action()
+      .then(() => {
+        setSelected(null);
+        setMessage(text);
+        setPage(1);
+        refresh(v => v + 1);
+      })
+      .catch(err => { setActionError(errorText(err)); })
+      .finally(() => { setBusy(false); });
   }
 
   function save(form, file, remove) {

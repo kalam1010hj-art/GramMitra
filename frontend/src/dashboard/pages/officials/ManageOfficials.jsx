@@ -45,48 +45,51 @@ function OfficialDirectory() {
     return () => { current = false; };
   }, [query, page, revision]);
 
-  async function open(id) {
+  function open(id) {
     setCreating(false);
     setDetailBusy(true);
     setDetailError("");
     setNotice("");
-    try {
-      const { data } = await getOfficial(id);
-      setSelected(data);
-    } catch (err) { setDetailError(errorText(err)); }
-    finally { setDetailBusy(false); }
+    return getOfficial(id)
+      .then(({ data }) => {
+        setSelected(data);
+      })
+      .catch(err => { setDetailError(errorText(err)); })
+      .finally(() => { setDetailBusy(false); });
   }
 
-  async function save(payload) {
+  function save(payload) {
     if (!selected || detailBusy) return;
     if (payload.is_active === false && selected.is_active &&
         !window.confirm("Deactivate this official and revoke their login token? Open grievances must be reassigned or resolved first.")) return;
     setDetailBusy(true);
     setDetailError("");
     setNotice("");
-    try {
-      const { data } = await patchOfficial(selected.id, payload);
-      setSelected(data);
-      setNotice(data.is_active ? "Account activated." : "Account deactivated.");
-      setPage(1);
-      refresh(value => value + 1);
-    } catch (err) { setDetailError(errorText(err)); }
-    finally { setDetailBusy(false); }
+    return patchOfficial(selected.id, payload)
+      .then(({ data }) => {
+        setSelected(data);
+        setNotice(data.is_active ? "Account activated." : "Account deactivated.");
+        setPage(1);
+        refresh(value => value + 1);
+      })
+      .catch(err => { setDetailError(errorText(err)); })
+      .finally(() => { setDetailBusy(false); });
   }
 
-  async function create(payload) {
+  function create(payload) {
     if (detailBusy) return;
     setDetailBusy(true);
     setDetailError("");
     setNotice("");
-    try {
-      await createOfficial(payload);
-      setCreating(false);
-      setNotice("Official account created.");
-      setPage(1);
-      refresh(value => value + 1);
-    } catch (err) { setDetailError(errorText(err)); }
-    finally { setDetailBusy(false); }
+    return createOfficial(payload)
+      .then(() => {
+        setCreating(false);
+        setNotice("Official account created.");
+        setPage(1);
+        refresh(value => value + 1);
+      })
+      .catch(err => { setDetailError(errorText(err)); })
+      .finally(() => { setDetailBusy(false); });
   }
 
   return <main className={styles.page}>

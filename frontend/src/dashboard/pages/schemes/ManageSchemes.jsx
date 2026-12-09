@@ -46,17 +46,18 @@ function SchemeDirectory() {
     return () => { current = false; };
   }, [query, page, revision]);
 
-  async function perform(action, message) {
+  function perform(action, message) {
     if (busy) return;
     setBusy(true); setActionError(""); setNotice("");
-    try {
-      await action();
-      setSelected(null);
-      setNotice(message);
-      setPage(1);
-      refresh(value => value + 1);
-    } catch (err) { setActionError(errorText(err)); }
-    finally { setBusy(false); }
+    return action()
+      .then(() => {
+        setSelected(null);
+        setNotice(message);
+        setPage(1);
+        refresh(value => value + 1);
+      })
+      .catch(err => { setActionError(errorText(err)); })
+      .finally(() => { setBusy(false); });
   }
 
   function save(payload) {

@@ -44,32 +44,34 @@ function ResidentDirectory() {
     return () => { current = false; };
   }, [query, page, revision]);
 
-  async function open(id) {
+  function open(id) {
     setDetailBusy(true);
     setDetailError("");
     setNotice("");
-    try {
-      const { data } = await getResident(id);
-      setSelected(data);
-    } catch (err) { setDetailError(errorText(err)); }
-    finally { setDetailBusy(false); }
+    return getResident(id)
+      .then(({ data }) => {
+        setSelected(data);
+      })
+      .catch(err => { setDetailError(errorText(err)); })
+      .finally(() => { setDetailBusy(false); });
   }
 
-  async function save(payload) {
+  function save(payload) {
     if (!selected || detailBusy) return;
     if (payload.is_active === false && selected.is_active &&
         !window.confirm("Deactivate this resident and revoke their login token? Their grievances will be preserved.")) return;
     setDetailBusy(true);
     setDetailError("");
     setNotice("");
-    try {
-      const { data } = await patchResident(selected.id, payload);
-      setSelected(data);
-      setNotice(data.is_active ? "Account activated." : "Account deactivated.");
-      setPage(1);
-      refresh(value => value + 1);
-    } catch (err) { setDetailError(errorText(err)); }
-    finally { setDetailBusy(false); }
+    return patchResident(selected.id, payload)
+      .then(({ data }) => {
+        setSelected(data);
+        setNotice(data.is_active ? "Account activated." : "Account deactivated.");
+        setPage(1);
+        refresh(value => value + 1);
+      })
+      .catch(err => { setDetailError(errorText(err)); })
+      .finally(() => { setDetailBusy(false); });
   }
 
   return <main className={styles.page}>
