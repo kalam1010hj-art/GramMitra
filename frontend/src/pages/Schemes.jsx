@@ -177,7 +177,7 @@ function Schemes() {
               <option value="EMPLOYMENT">Employment</option>
               <option value="EDUCATION">Education</option>
               <option value="STUDENT">Student</option>
-              <option value="WOMAN">Women Welfare</option>
+              <option value="WOMEN">Women Welfare</option>
               <option value="HOUSING">Housing</option>
               <option value="HEALTH">Health</option>
               <option value="OTHER">Other</option>
