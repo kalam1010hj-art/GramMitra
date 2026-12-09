@@ -56,3 +56,23 @@ class ProfileSerializer(serializers.ModelSerializer):
             "role",
         ]
         
+
+class ResidentReadSerializer(serializers.ModelSerializer):
+    grievance_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = User
+        fields = ["id", "username", "full_name", "email", "phone", "ward_number",
+                  "is_active", "created_at", "grievance_count"]
+
+
+class ResidentWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["full_name", "email", "phone", "ward_number", "is_active"]
+
+    def to_internal_value(self, data):
+        invalid = set(data) - set(self.fields)
+        if invalid:
+            raise serializers.ValidationError({key: "This field cannot be edited." for key in invalid})
+        return super().to_internal_value(data)

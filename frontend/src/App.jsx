@@ -17,6 +17,7 @@ import DashboardLayout from "./dashboard/layouts/DashboardLayout"
 // Grievances Management import
 import ManageGrievances from './dashboard/pages/grievances/ManageGrievances'
 import ManageGrievanceDetails from "./dashboard/pages/grievances/ManageGrievanceDetails"
+import ManageResidents from "./dashboard/pages/residents/ManageResidents"
 function App(){
 
   return (
@@ -39,6 +40,7 @@ function App(){
         </Route>
         <Route path="/dashboard" element={<DashboardLayout />}>
              <Route index element={<Overview />} />
+              <Route path="residents" element={<ManageResidents />} />
               <Route path="grievances/" element={<ManageGrievances />} />
               <Route path="grievances/:id" element={<ManageGrievanceDetails />} />
         </Route>
