@@ -6,3 +6,85 @@
 
 /* Keep forms, feedback, and action controls usable on narrow phones. */
 .page fieldset{min-width:0}.page button,.publicButton{min-height:44px;box-sizing:border-box}.page p{overflow-wrap:anywhere}.tableWrap{max-width:100%;overscroll-behavior-inline:contain}.page td:last-child{min-width:120px}@media(max-width:480px){.actions button{flex:1 1 auto}.actions span{flex-basis:100%}.page header h1{font-size:24px}.page input,.page select,.page textarea{font-size:16px}}
+
+
+/* Management tables: desktop keeps a conventional table, with grouped actions.
+   Mobile uses the same markup as labelled cards, avoiding horizontal swiping. */
+.page { grid-template-columns: minmax(0, 1fr); }
+.card { max-width: 100%; box-sizing: border-box; }
+.tableWrap { min-width: 0; width: 100%; }
+.rowActions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.page .rowActions button, .rowActions .publicButton, .rowActions .publicDisabled {
+  margin: 0; white-space: normal; overflow-wrap: anywhere; text-align: center;
+  justify-content: center; max-width: 100%; min-width: 0;
+}
+.attachmentButton {
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-height: 44px; max-width: 100%;
+  padding: 10px 14px; border: 1px solid #047857; border-radius: 8px;
+  background: #ecfdf5; color: #065f46; text-decoration: none;
+  font-size: 14px; font-weight: 600; text-align: center; overflow-wrap: anywhere;
+}
+.attachmentButton:hover { background: #d1fae5; }
+.attachmentButton:focus-visible, .publicButton:focus-visible {
+  outline: 2px solid #047857; outline-offset: 3px;
+}
+.attachmentPanel {
+  display: grid; gap: 12px; align-self: stretch; min-width: 0;
+  padding: 14px; background: #f8fafc; border: 1px solid #e2e8f0;
+  border-radius: 12px; box-sizing: border-box;
+}
+.attachmentTitle { font-size: 13px; font-weight: 600; color: #475569; }
+.attachmentPanel .attachmentButton { justify-self: start; }
+.page input[type=file] { min-width: 0; max-width: 100%; }
+@media (max-width: 900px) {
+  .page .tableWrap { overflow: visible; }
+  .page .tableWrap table, .page .tableWrap tbody { display: block; width: 100%; min-width: 0; }
+  /* Visually hide column headings, retaining them for assistive technology. */
+  .page .tableWrap thead {
+    position: absolute; width: 1px; height: 1px; padding: 0;
+    margin: -1px; overflow: hidden; clip: rect(0,0,0,0);
+    clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .page .tableWrap tbody { display: grid; gap: 14px; }
+  .page .tableWrap tbody tr {
+    display: block; padding: 12px; border: 1px solid #dbe4df;
+    border-radius: 12px; background: #fff; min-width: 0;
+  }
+  .page .tableWrap td {
+    display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    align-items: start; gap: 6px 12px; padding: 10px 0;
+    border-bottom: 1px solid #edf2ef; min-width: 0; max-width: 100%;
+    box-sizing: border-box; overflow-wrap: anywhere;
+  }
+  .page .tableWrap td::before {
+    content: attr(data-label); font-size: 12px; color: #64748b;
+    font-weight: 600; line-height: 1.5; grid-column: 1; grid-row: 1;
+  }
+  .page .tableWrap td > * { grid-column: 2; min-width: 0; }
+  .page .tableWrap td > small { grid-column: 2; margin-top: 0; }
+  .page .tableWrap td > .active, .page .tableWrap td > .inactive { justify-self: start; }
+  .page .tableWrap td:first-child { padding-top: 3px; }
+  .page .tableWrap td:last-child {
+    grid-template-columns: minmax(0,1fr); border-bottom: 0;
+    padding-bottom: 0; min-width: 0;
+  }
+  .page .tableWrap td:last-child > * { grid-column: 1; }
+  .rowActions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); gap: 8px; }
+  .rowActions > * { width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 400px) {
+  .page .tableWrap td { grid-template-columns: minmax(0, 1fr); }
+  .page .tableWrap td > *, .page .tableWrap td > small { grid-column: 1; }
+  .rowActions { grid-template-columns: 1fr; }
+  .attachmentPanel .attachmentButton { width: 100%; }
+}
+
+.cellValue { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .page .tableWrap td > .cellValue { grid-column: 2; grid-row: 1; }
+  .page .tableWrap td:last-child > .rowActions { grid-row: 2; }
+}
+@media (max-width: 400px) {
+  .page .tableWrap td > .cellValue { grid-column: 1; grid-row: 2; }
+}
