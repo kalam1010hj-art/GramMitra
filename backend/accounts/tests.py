@@ -27,16 +27,18 @@ class ResidentManagementTests(APITestCase):
         self.auth("admin")
         self.assertEqual(self.client.get(f"{self.url}{self.users['official'].pk}/").status_code, 404)
 
-    def test_search_stats_and_edit(self):
+    def test_search_stats_and_personal_fields_protected(self):
         self.auth("admin")
         response = self.client.get(self.url, {"search": "resident"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["count"], 1)
         self.assertEqual(response.data["stats"]["total"], 1)
         self.assertEqual(self.client.patch(self.detail, {"role": "admin"}, format="json").status_code, 400)
-        response = self.client.patch(self.detail, {"ward_number": 4, "full_name": "Updated Resident"}, format="json")
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.client.get(self.url, {"ward": 4}).data["count"], 1)
+        for field, value in {"ward_number": 4, "full_name": "Changed", "email": "changed@example.test", "phone": "9999999999", "username": "changed", "password": "changed"}.items():
+            self.assertEqual(self.client.patch(self.detail, {field: value, "is_active": False}, format="json").status_code, 400)
+        self.resident.refresh_from_db()
+        self.assertEqual(self.resident.full_name, "resident")
+        self.assertTrue(self.resident.is_active)
 
     def test_deactivate_preserves_grievances_and_revokes_token(self):
         self.auth("admin")
@@ -96,3 +98,11 @@ class OfficialManagementTests(ResidentManagementTests):
         self.assertFalse(Token.objects.filter(key=token.key).exists())
         self.assertTrue(Grievance.objects.filter(pk=grievance.pk).exists())
         self.assertEqual(self.client.patch(self.official_detail, {"is_active": True}, format="json").status_code, 200)
+
+    def test_official_personal_fields_protected(self):
+        self.auth("admin")
+        for field, value in {"ward_number": 4, "full_name": "Changed", "email": "changed@example.test", "phone": "9999999999", "username": "changed", "password": "changed", "role": "admin"}.items():
+            self.assertEqual(self.client.patch(self.official_detail, {field: value, "is_active": False}, format="json").status_code, 400)
+        self.official.refresh_from_db()
+        self.assertEqual(self.official.full_name, "official")
+        self.assertTrue(self.official.is_active)

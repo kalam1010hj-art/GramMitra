@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthProvider";
 import { getResidents, getResident, patchResident } from "../../services/residentManagement";
+import ScrollTarget from "../../components/ScrollTarget";
 import styles from "../../modules/ManageResidents.module.css";
 
 const initial = { search: "", status: "", ward: "" };
@@ -64,7 +65,7 @@ function ResidentDirectory() {
     try {
       const { data } = await patchResident(selected.id, payload);
       setSelected(data);
-      setNotice("Resident details saved.");
+      setNotice(data.is_active ? "Account activated." : "Account deactivated.");
       setPage(1);
       refresh(value => value + 1);
     } catch (err) { setDetailError(errorText(err)); }
@@ -82,9 +83,9 @@ function ResidentDirectory() {
       <label>Ward<input type="number" min="0" max="999999999" value={draft.ward} onChange={e => setDraft({ ...draft, ward: e.target.value })} /></label>
       <button type="submit">Apply filters</button><button type="button" onClick={() => { setDraft(initial); setQuery({ ...initial }); setPage(1); }}>Reset</button>
     </form>
-    {detailError && <p role="alert" className={styles.error}>{detailError}</p>}
-    {notice && <p role="status" className={styles.success}>{notice}</p>}
-    {selected && <ResidentEditor key={selected.id + ":" + revision} resident={selected} busy={detailBusy} onSave={save} onClose={() => { setSelected(null); setDetailError(""); }} />}
+    {detailError && <ScrollTarget targetKey={detailError}><p role="alert" className={styles.error}>{detailError}</p></ScrollTarget>}
+    {notice && <ScrollTarget targetKey={notice}><p role="status" className={styles.success}>{notice}</p></ScrollTarget>}
+    {selected && <ScrollTarget targetKey={selected.id} focus><ResidentEditor key={selected.id + ":" + revision} resident={selected} busy={detailBusy} onSave={save} onClose={() => { setSelected(null); setDetailError(""); }} /></ScrollTarget>}
     <section className={styles.card} aria-busy={loading}>
       {loading ? <p role="status">Loading residents…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => refresh(value => value + 1)}>Retry</button></div> : !result.results.length ? <p>No matching residents.</p> :
       <div className={styles.tableWrap}><table><thead><tr><th>Resident</th><th>Contact</th><th>Ward</th><th>Grievances</th><th>Status</th><th>Action</th></tr></thead><tbody>
@@ -96,17 +97,24 @@ function ResidentDirectory() {
 }
 
 function ResidentEditor({ resident, busy, onSave, onClose }) {
-  const [form, setForm] = useState({ full_name: resident.full_name, email: resident.email, phone: resident.phone, ward_number: resident.ward_number ?? "", is_active: resident.is_active });
-  const change = e => setForm(prev => ({ ...prev, [e.target.name]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
-  return <form className={styles.card} onSubmit={e => { e.preventDefault(); onSave({ ...form, full_name: form.full_name.trim(), ward_number: form.ward_number === "" ? null : Number(form.ward_number) }); }}>
-    <h2>Resident details</h2><p>@{resident.username} · Registered {new Date(resident.created_at).toLocaleDateString("en-IN")} · {resident.grievance_count} grievances</p>
+  const [active, setActive] = useState(resident.is_active);
+  return <form className={styles.card} onSubmit={e => { e.preventDefault(); if (!busy && active !== resident.is_active) onSave({ is_active: active }); }}>
+    <h2>Resident details</h2>
+    <p>Personal information is read-only. Administrators can manage account access only.</p>
+    <dl className={styles.readOnlyDetails}>
+      <div><dt>Full name</dt><dd>{resident.full_name}</dd></div>
+      <div><dt>Username</dt><dd>{resident.username}</dd></div>
+      <div><dt>Email</dt><dd>{resident.email || "Not provided"}</dd></div>
+      <div><dt>Phone</dt><dd>{resident.phone || "Not provided"}</dd></div>
+      <div><dt>Ward</dt><dd>{resident.ward_number ?? "Not provided"}</dd></div>
+      <div><dt>Registered</dt><dd>{new Date(resident.created_at).toLocaleDateString("en-IN")}</dd></div>
+      <div><dt>Grievances</dt><dd>{resident.grievance_count}</dd></div>
+      
+    </dl>
     <fieldset disabled={busy} className={styles.editor}>
-      <label>Full name<input name="full_name" value={form.full_name} onChange={change} required maxLength={150} /></label>
-      <label>Email<input name="email" type="email" value={form.email} onChange={change} /></label>
-      <label>Phone<input name="phone" value={form.phone} onChange={change} required maxLength={15} /></label>
-      <label>Ward<input name="ward_number" type="number" min="0" max="999999999" value={form.ward_number} onChange={change} /></label>
-      <label className={styles.checkbox}><input name="is_active" type="checkbox" checked={form.is_active} onChange={change} /> Active account</label>
-      <div className={styles.actions}><button type="button" onClick={onClose}>Close</button><button type="submit">{busy ? "Saving…" : "Save resident"}</button></div>
+      <label className={styles.checkbox}><input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} /> Active account</label>
+      <div className={styles.actions}><button type="button" onClick={onClose}>Close</button><button type="submit" disabled={active === resident.is_active}>{busy ? "Saving…" : "Save account status"}</button></div>
     </fieldset>
   </form>;
 }
+

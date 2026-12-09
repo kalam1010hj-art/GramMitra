@@ -69,7 +69,7 @@ class ResidentReadSerializer(serializers.ModelSerializer):
 class ResidentWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["full_name", "email", "phone", "ward_number", "is_active"]
+        fields = ["is_active"]
 
     def to_internal_value(self, data):
         invalid = set(data) - set(self.fields)
@@ -99,7 +99,7 @@ class OfficialCreateSerializer(ResidentWriteSerializer):
     confirm_password = serializers.CharField(write_only=True, trim_whitespace=False)
 
     class Meta(ResidentWriteSerializer.Meta):
-        fields = ResidentWriteSerializer.Meta.fields + ["username", "password", "confirm_password"]
+        fields = ["full_name", "email", "phone", "ward_number", "is_active", "username", "password", "confirm_password"]
         extra_kwargs = {"username": {"max_length": 20}, "email": {"required": True, "allow_blank": False}}
 
     def validate(self, attrs):

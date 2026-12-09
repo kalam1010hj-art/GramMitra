@@ -1,3 +1,4 @@
+import ScrollTarget from "./ScrollTarget";
 import { useEffect, useState } from "react";
 import {
   MessageSquarePlus,
@@ -215,20 +216,20 @@ function GrievanceUpdateForm({
 
         {/* Error */}
 
-        {(validationError || error) && (
+        {(validationError || error) && (<ScrollTarget targetKey={validationError || error}>
           <div className={styles.errorMessage} role="alert">
             <AlertCircle size={19} />
             <span>{validationError || error}</span>
-          </div>
+          </div></ScrollTarget>
         )}
 
         {/* Success */}
 
-        {isSubmitted && !error && (
+        {isSubmitted && !error && (<ScrollTarget>
           <div className={styles.successMessage} role="status">
             <CheckCircle2 size={19} />
             <span>Grievance update posted successfully.</span>
-          </div>
+          </div></ScrollTarget>
         )}
 
         {/* Actions */}

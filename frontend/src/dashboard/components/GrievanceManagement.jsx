@@ -1,3 +1,4 @@
+import ScrollTarget from "./ScrollTarget";
 import { useEffect, useState } from "react";
 import styles from "../modules/GrievanceManagement.module.css";
 
@@ -89,24 +90,24 @@ function GrievanceManagement({
   </section>
 )}
 
-{isSubmitted && (
+{isSubmitted && (<ScrollTarget>
   <section
     className={`${styles.feedback} ${styles.success}`}
     role="status"
   >
     <CheckCircle2 size={19} />
     <span>Grievance updated successfully!</span>
-  </section>
+  </section></ScrollTarget>
 )}
 
-{error && (
+{error && (<ScrollTarget targetKey={error}>
   <section
     className={`${styles.feedback} ${styles.error}`}
     role="alert"
   >
     <AlertCircle size={19} />
     <span>{error}</span>
-  </section>
+  </section></ScrollTarget>
 )}
 
 

@@ -1,3 +1,4 @@
+import ScrollTarget from "./ScrollTarget";
 import { useState } from "react";
 import styles from "../modules/GrievanceEditForm.module.css";
 
@@ -36,7 +37,7 @@ export default function GrievanceEditForm({ grievance, onSave, onCancel, busy })
           {categories.map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
         </select></label>
         <label>Location<input name="location" value={form.location} onChange={change} maxLength={255} /></label>
-        {error && <p role="alert">{error}</p>}
+        {error && <ScrollTarget targetKey={error}><p role="alert">{error}</p></ScrollTarget>}
         <div className={styles.actions}>
           <button type="button" onClick={onCancel}>Cancel</button>
           <button type="submit">{busy ? "Saving..." : "Save details"}</button>

@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthProvider";
 import { getSchemes, createScheme, patchScheme, deleteScheme } from "../../services/schemeManagement";
+import ScrollTarget from "../../components/ScrollTarget";
 import styles from "../../modules/ManageResidents.module.css";
 
 const categories = ["AGRICULTURE", "EDUCATION", "HEALTH", "HOUSING", "EMPLOYMENT", "PENSION", "WOMEN", "STUDENT", "OTHER"];
@@ -71,9 +72,9 @@ function SchemeDirectory() {
       <label>Publication status<select value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value })}><option value="">All statuses</option><option value="active">Published</option><option value="inactive">Unpublished</option></select></label>
       <button type="submit">Apply filters</button><button type="button" onClick={() => { setDraft(filters); setQuery({ ...filters }); setPage(1); }}>Reset</button>
     </form>
-    {actionError && <p role="alert" className={styles.error}>{actionError}</p>}
-    {notice && <p role="status" className={styles.success}>{notice}</p>}
-    {selected && <SchemeEditor key={selected.id ?? "new"} scheme={selected} busy={busy} onSave={save} onClose={() => setSelected(null)} />}
+    {actionError && <ScrollTarget targetKey={actionError}><p role="alert" className={styles.error}>{actionError}</p></ScrollTarget>}
+    {notice && <ScrollTarget targetKey={notice}><p role="status" className={styles.success}>{notice}</p></ScrollTarget>}
+    {selected && <ScrollTarget targetKey={selected.id ?? "new"} focus><SchemeEditor key={selected.id ?? "new"} scheme={selected} busy={busy} onSave={save} onClose={() => setSelected(null)} /></ScrollTarget>}
     <section className={styles.card} aria-busy={loading}>
       {loading ? <p role="status">Loading schemes…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => refresh(v => v + 1)}>Retry</button></div> : !result.results.length ? <p>No matching schemes.</p> :
       <div className={styles.tableWrap}><table><thead><tr><th>Scheme</th><th>Category</th><th>Application period</th><th>Status</th><th>Actions</th></tr></thead><tbody>
@@ -81,7 +82,7 @@ function SchemeDirectory() {
       <button disabled={busy} onClick={() => { setSelected(s); setActionError(""); setNotice(""); }}>Edit</button>{" "}
       <button disabled={busy} onClick={() => perform(() => patchScheme(s.id, { is_active: !s.is_active }), s.is_active ? "Scheme unpublished." : "Scheme published.")}>{s.is_active ? "Unpublish" : "Publish"}</button>{" "}
       <button disabled={busy} onClick={() => { if (window.confirm("Permanently delete this scheme?")) perform(() => deleteScheme(s.id), "Scheme deleted."); }}>Delete</button>{" "}
-      {s.is_active && <Link to={`/schemes/${s.id}`}>View public page</Link>}</td></tr>)}
+      {s.is_active ? <Link className={styles.publicButton} to={`/schemes/${s.id}`} target="_blank" rel="noopener noreferrer">View public page ↗</Link> : <span className={styles.publicDisabled} title="Publish this scheme to make its public page available">View public page (unpublished)</span>}</td></tr>)}
       </tbody></table></div>}
       {!loading && !error && <footer className={styles.actions}><span>{result.count} matching schemes · Page {page}</span><button disabled={!result.previous} onClick={() => setPage(v => v - 1)}>Previous</button><button disabled={!result.next} onClick={() => setPage(v => v + 1)}>Next</button></footer>}
     </section>

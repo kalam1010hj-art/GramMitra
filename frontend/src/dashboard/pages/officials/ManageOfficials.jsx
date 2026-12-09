@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthProvider";
 import { getOfficials, getOfficial, patchOfficial, createOfficial } from "../../services/officialManagement";
+import ScrollTarget from "../../components/ScrollTarget";
 import styles from "../../modules/ManageResidents.module.css";
 
 const initial = { search: "", status: "", ward: "" };
@@ -66,7 +67,7 @@ function OfficialDirectory() {
     try {
       const { data } = await patchOfficial(selected.id, payload);
       setSelected(data);
-      setNotice("Official details saved.");
+      setNotice(data.is_active ? "Account activated." : "Account deactivated.");
       setPage(1);
       refresh(value => value + 1);
     } catch (err) { setDetailError(errorText(err)); }
@@ -99,10 +100,10 @@ function OfficialDirectory() {
       <label>Ward<input type="number" min="0" max="999999999" value={draft.ward} onChange={e => setDraft({ ...draft, ward: e.target.value })} /></label>
       <button type="submit">Apply filters</button><button type="button" onClick={() => { setDraft(initial); setQuery({ ...initial }); setPage(1); }}>Reset</button>
     </form>
-    {detailError && <p role="alert" className={styles.error}>{detailError}</p>}
-    {notice && <p role="status" className={styles.success}>{notice}</p>}
-    {creating && <CreateOfficialForm busy={detailBusy} onSave={create} onClose={() => setCreating(false)} />}
-    {selected && <OfficialEditor key={selected.id + ":" + revision} official={selected} busy={detailBusy} onSave={save} onClose={() => { setSelected(null); setDetailError(""); }} />}
+    {detailError && <ScrollTarget targetKey={detailError}><p role="alert" className={styles.error}>{detailError}</p></ScrollTarget>}
+    {notice && <ScrollTarget targetKey={notice}><p role="status" className={styles.success}>{notice}</p></ScrollTarget>}
+    {creating && <ScrollTarget focus><CreateOfficialForm busy={detailBusy} onSave={create} onClose={() => setCreating(false)} /></ScrollTarget>}
+    {selected && <ScrollTarget targetKey={selected.id} focus><OfficialEditor key={selected.id + ":" + revision} official={selected} busy={detailBusy} onSave={save} onClose={() => { setSelected(null); setDetailError(""); }} /></ScrollTarget>}
     <section className={styles.card} aria-busy={loading}>
       {loading ? <p role="status">Loading officials…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => refresh(value => value + 1)}>Retry</button></div> : !result.results.length ? <p>No matching officials.</p> :
       <div className={styles.tableWrap}><table><thead><tr><th>Official</th><th>Contact</th><th>Ward</th><th>Assigned</th><th>Open</th><th>Resolved</th><th>Status</th><th>Action</th></tr></thead><tbody>
@@ -114,17 +115,23 @@ function OfficialDirectory() {
 }
 
 function OfficialEditor({ official, busy, onSave, onClose }) {
-  const [form, setForm] = useState({ full_name: official.full_name, email: official.email, phone: official.phone, ward_number: official.ward_number ?? "", is_active: official.is_active });
-  const change = e => setForm(prev => ({ ...prev, [e.target.name]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
-  return <form className={styles.card} onSubmit={e => { e.preventDefault(); onSave({ ...form, full_name: form.full_name.trim(), ward_number: form.ward_number === "" ? null : Number(form.ward_number) }); }}>
-    <h2>Official details</h2><p>@{official.username} · Registered {new Date(official.created_at).toLocaleDateString("en-IN")} · {official.grievance_count} assigned · {official.pending_count} pending · {official.in_progress_count} in progress · {official.resolved_count} resolved · {official.rejected_count} rejected</p>
+  const [active, setActive] = useState(official.is_active);
+  return <form className={styles.card} onSubmit={e => { e.preventDefault(); if (!busy && active !== official.is_active) onSave({ is_active: active }); }}>
+    <h2>Official details</h2>
+    <p>Personal information is read-only. Administrators can manage account access only.</p>
+    <dl className={styles.readOnlyDetails}>
+      <div><dt>Full name</dt><dd>{official.full_name}</dd></div>
+      <div><dt>Username</dt><dd>{official.username}</dd></div>
+      <div><dt>Email</dt><dd>{official.email || "Not provided"}</dd></div>
+      <div><dt>Phone</dt><dd>{official.phone || "Not provided"}</dd></div>
+      <div><dt>Ward</dt><dd>{official.ward_number ?? "Not provided"}</dd></div>
+      <div><dt>Registered</dt><dd>{new Date(official.created_at).toLocaleDateString("en-IN")}</dd></div>
+      <div><dt>Assigned grievances</dt><dd>{official.grievance_count}</dd></div>
+      <div><dt>Open / resolved / rejected</dt><dd>{official.pending_count + official.in_progress_count} / {official.resolved_count} / {official.rejected_count}</dd></div>
+    </dl>
     <fieldset disabled={busy} className={styles.editor}>
-      <label>Full name<input name="full_name" value={form.full_name} onChange={change} required maxLength={150} /></label>
-      <label>Email<input name="email" type="email" value={form.email} onChange={change} /></label>
-      <label>Phone<input name="phone" value={form.phone} onChange={change} required maxLength={15} /></label>
-      <label>Ward<input name="ward_number" type="number" min="0" max="999999999" value={form.ward_number} onChange={change} /></label>
-      <label className={styles.checkbox}><input name="is_active" type="checkbox" checked={form.is_active} onChange={change} /> Active account</label>
-      <div className={styles.actions}><button type="button" onClick={onClose}>Close</button><button type="submit">{busy ? "Saving…" : "Save official"}</button></div>
+      <label className={styles.checkbox}><input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} /> Active account</label>
+      <div className={styles.actions}><button type="button" onClick={onClose}>Close</button><button type="submit" disabled={active === official.is_active}>{busy ? "Saving…" : "Save account status"}</button></div>
     </fieldset>
   </form>;
 }
@@ -150,7 +157,7 @@ function CreateOfficialForm({ busy, onSave, onClose }) {
       <label>Ward<input name="ward_number" type="number" min="0" max="999999999" value={form.ward_number} onChange={change} /></label>
       <label>Initial password<input name="password" type="password" autoComplete="new-password" minLength={8} value={form.password} onChange={change} required /></label>
       <label>Confirm password<input name="confirm_password" type="password" autoComplete="new-password" value={form.confirm_password} onChange={change} required /></label>
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {error && <ScrollTarget targetKey={error}><p role="alert" className={styles.error}>{error}</p></ScrollTarget>}
       <div className={styles.actions}><button type="button" onClick={onClose}>Cancel</button><button type="submit">{busy ? "Creating…" : "Create official"}</button></div>
     </fieldset>
   </form>;

@@ -2,6 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 import { AuthContext } from "../../../context/AuthProvider";
+import ScrollTarget from "../../components/ScrollTarget";
 import GrievanceEditForm from "../../components/GrievanceEditForm";
 import GrievanceTimeline from "../../components/GrievanceTimeline";
 import GrievanceHeader from "../../components/GrievanceHeader";
@@ -221,11 +222,11 @@ function handleGrievanceUpdate(id, data) {
         onDelete={handleDelete}
       />
 
-      {actionError && <p role="alert">{actionError}</p>}
-      {actionSuccess && <p role="status">{actionSuccess}</p>}
+      {actionError && <ScrollTarget targetKey={actionError}><p role="alert">{actionError}</p></ScrollTarget>}
+      {actionSuccess && <ScrollTarget targetKey={actionSuccess}><p role="status">{actionSuccess}</p></ScrollTarget>}
       {editing && isAdmin && (
-        <GrievanceEditForm key={grievance.id} grievance={grievance}
-          onSave={saveEdit} onCancel={() => setEditing(false)} busy={busy} />
+        <ScrollTarget targetKey={grievance.id} focus><GrievanceEditForm key={grievance.id} grievance={grievance}
+          onSave={saveEdit} onCancel={() => setEditing(false)} busy={busy} /></ScrollTarget>
       )}
       <div className={styles.contentGrid}>
         {/* Main Column */}
