@@ -31,8 +31,7 @@ function UtilitySchedule({ schedule, nowMinutes }) {
   const start = startHours * 60 + startMinutes;
   const end = endHours * 60 + endMinutes;
 
-  const isCurrent =
-    nowMinutes >= start && nowMinutes < end;
+  const isCurrent = Number.isFinite(nowMinutes) && (end < start ? nowMinutes >= start || nowMinutes < end : nowMinutes >= start && nowMinutes < end);
 
   const isUpcoming = nowMinutes < start;
 
@@ -64,7 +63,7 @@ function UtilitySchedule({ schedule, nowMinutes }) {
           />
 
           <span className={styles.time}>
-            {formatTime(schedule.end_time)}
+            {formatTime(schedule.end_time)}{end < start ? " (next day)" : ""}
           </span>
 
         </div>

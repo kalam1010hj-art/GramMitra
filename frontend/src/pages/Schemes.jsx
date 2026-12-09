@@ -15,9 +15,14 @@ import Loading from "../components/Loading";
 import SchemeCard from "../components/SchemeCard";
 import getSchemes from "../services/scheme";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { schemeCategories, normalizeCategory } from "../config/schemeCategories";
 import styles from "../modules/Schemes.module.css";
 
 function Schemes() {
+  const [params, setParams] = useSearchParams();
+  const selectedCategory = normalizeCategory(params.get("category"));
+  const selectedSearch = params.get("search") || "";
 
   const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,8 +36,8 @@ function Schemes() {
   const [schemesData, setSchemeData] = useState([]);
 
   const [formData, setFormData] = useState({
-    category: "",
-    search: ""
+    category: selectedCategory,
+    search: selectedSearch
   });
 
   function handleChange(e) {
@@ -90,10 +95,11 @@ function Schemes() {
   function handleSubmit(e) {
     e.preventDefault();
 
-    fetchSchemes(
-      formData.category,
-      formData.search.trim()
-    );
+    // Keep applied filters in the URL, including links from the homepage.
+    const next = {};
+    if (formData.category) next.category = formData.category;
+    if (formData.search.trim()) next.search = formData.search.trim();
+    setParams(next);
   }
 
   function handleReset() {
@@ -102,12 +108,14 @@ function Schemes() {
       search: ""
     });
 
-    fetchSchemes();
+    setParams({});
   }
 
+  // Back/forward navigation and home category links load the matching results.
   useEffect(() => {
-    fetchSchemes();
-  }, []);
+    setFormData({ category: selectedCategory, search: selectedSearch });
+    fetchSchemes(selectedCategory, selectedSearch);
+  }, [selectedCategory, selectedSearch]);
 
   return (
     <main className={styles.page}>
@@ -172,15 +180,7 @@ function Schemes() {
               onChange={handleChange}
             >
               <option value="">All Categories</option>
-              <option value="AGRICULTURE">Agriculture</option>
-              <option value="PENSION">Pension</option>
-              <option value="EMPLOYMENT">Employment</option>
-              <option value="EDUCATION">Education</option>
-              <option value="STUDENT">Student</option>
-              <option value="WOMEN">Women Welfare</option>
-              <option value="HOUSING">Housing</option>
-              <option value="HEALTH">Health</option>
-              <option value="OTHER">Other</option>
+              {schemeCategories.map(category => <option key={category.value} value={category.value}>{category.label}</option>)}
             </select>
 
           </div>

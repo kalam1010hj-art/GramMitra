@@ -1,4 +1,6 @@
 import { Route,Routes,Navigate } from "react-router-dom"
+import { useContext } from "react"
+import { AuthContext } from "./context/AuthProvider"
 import Schemes from "./pages/Schemes"
 import SchemeDetails from "./pages/SchemeDetails"
 import Home from "./pages/Home"
@@ -25,6 +27,11 @@ import ManageUtilities from "./dashboard/pages/utilities/ManageUtilities"
 import Analytics from "./dashboard/pages/Analytics"
 import MyGrievances from "./pages/MyGrievances"
 import ChangePassword from "./pages/ChangePassword"
+// Protect the complaint form without changing public grievance browsing.
+function ProtectedComplaintForm(){
+  const { IsAuthenticated } = useContext(AuthContext);
+  return IsAuthenticated ? <PostGrievance/> : <Navigate to="/login/" replace />;
+}
 function App(){
 
   return (
@@ -44,7 +51,7 @@ function App(){
         <Route path="/profile/change-password" element={<ChangePassword/>}/>
         <Route path="/grievances" element={<Grievances/>}/>
         <Route path="/grievances/:id" element={<GrievanceDetails/>}/>
-        <Route path="/grievances/create" element={<PostGrievance/>}/>
+        <Route path="/grievances/create" element={<ProtectedComplaintForm/>}/>
         
         </Route>
         <Route path="/dashboard" element={<DashboardLayout />}>

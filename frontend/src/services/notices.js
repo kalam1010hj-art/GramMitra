@@ -1,24 +1,20 @@
 import axios from "axios";
 
-let URL = import.meta.env.VITE_API_URL
+// Normalize the base URL to avoid unnecessary redirects.
+const URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/?$/, "/");
 
-function getTrickerNotices(){
-    return axios.get(`${URL}notices/tricker`
-    )
+export default function getTrickerNotices() {
+  return axios.get(URL + "notices/tricker");
 }
-export default getTrickerNotices;
 
+export function getNotices(url, search) {
+  return axios.get(url || URL + "notices/", { params: { search: search || undefined } });
+}
 
-// This function used in the Notice page for retriving all Notices.
-function getNotices(url,search){
+export function getLatestNotices() {
+  return axios.get(URL + "notices/", { params: { page_size: 3 } });
+}
 
-    let responseURL = url || `${URL}notices`
-    
-    return axios.get(responseURL,{params:{search:search || undefined}})
-} export {getNotices}
-
-// This function is used in Notice Details page ,for retriving single Notice details
-
-function getNoticeDetails(id){
-return axios.get(`${URL}notices/${id}`)
-} export {getNoticeDetails}
+export function getNoticeDetails(id) {
+  return axios.get(URL + "notices/" + id);
+}

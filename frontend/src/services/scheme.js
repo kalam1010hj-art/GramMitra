@@ -1,24 +1,13 @@
-import axios from "axios"
+import axios from "axios";
 
-// This method retrives all the Schemes present in the Database.
-const URL = import.meta.env.VITE_API_URL
-function getSchemes(category,search,url){
-  console.log("get schemes is excecuting.....")
-   let schemeURL = `${URL}/schemes`
-   if (url){
-    schemeURL =url
-   }
-   return axios.get(schemeURL,{
-    params:{
-      category:category,
-      search:search,
-     
-    }
-   })
+const URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/?$/, "/");
+
+// Pagination URLs already carry the applied category and search parameters.
+export default function getSchemes(category, search, url) {
+  if (url) return axios.get(url);
+  return axios.get(URL + "schemes/", { params: { category: category || undefined, search: search || undefined } });
 }
-export default getSchemes
 
-// This method retrives information of the single Scheme in the Database.
-export function getSchemeDetails(id){
-  return axios.get(`${URL}/schemes/${id}`)
+export function getSchemeDetails(id) {
+  return axios.get(URL + "schemes/" + id);
 }
