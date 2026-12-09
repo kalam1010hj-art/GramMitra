@@ -1,0 +1,237 @@
+.container {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+
+/* Card Header */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.headerIcon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.4px;
+}
+
+.header p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* Resident Profile */
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  margin: 22px 0;
+  background: linear-gradient(
+    135deg,
+    #eff6ff 0%,
+    #f8fafc 100%
+  );
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+}
+
+/* Avatar */
+
+.avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    #3b82f6,
+    #1d4ed8
+  );
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profileInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.profileInfo h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+/* Role Badge */
+
+.roleBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* Resident Details */
+
+.details {
+  display: flex;
+  flex-direction: column;
+}
+
+.detailItem {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.detailItem:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+.detailItem:hover {
+  background: #f8fafc;
+}
+
+/* Detail Icons */
+
+.detailIcon {
+  width: 40px;
+  height: 40px;
+  background: #f1f5f9;
+  color: #475569;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.detailContent {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.value {
+  margin: 0;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile Responsiveness */
+
+@media (max-width: 600px) {
+  .container {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .header {
+    gap: 10px;
+    padding-bottom: 16px;
+  }
+
+  .header h2 {
+    font-size: 16px;
+  }
+
+  .headerIcon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .profile {
+    padding: 15px;
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 23px;
+  }
+
+  .profileInfo h3 {
+    font-size: 16px;
+  }
+
+  .detailItem {
+    padding: 13px 4px;
+  }
+
+  .detailIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .value {
+    font-size: 13px;
+  }
+}

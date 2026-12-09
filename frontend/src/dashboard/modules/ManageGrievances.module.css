@@ -1,0 +1,544 @@
+.container {
+  width: 100%;
+  min-width: 0;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px 28px 40px;
+  box-sizing: border-box;
+  color: #1e293b;
+}
+
+/* Breadcrumb */
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.breadcrumb svg {
+  color: #94a3b8;
+}
+
+.currentPage {
+  color: #334155;
+  font-weight: 500;
+}
+
+/* Page header */
+
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.headerContent {
+  min-width: 0;
+}
+
+.headerContent h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.7px;
+  color: #172033;
+}
+
+.headerContent p {
+  margin: 7px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+/* Refresh button */
+
+.refreshButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+
+  min-height: 38px;
+  padding: 8px 14px;
+
+  border: 1px solid #dbe1e8;
+  border-radius: 7px;
+  background: #ffffff;
+
+  color: #475569;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.refreshButton:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #b8c2cf;
+  color: #1e293b;
+}
+
+.refreshButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Statistics section */
+
+.summarySection {
+  margin-bottom: 26px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sectionHeader h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.sectionHeader > span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.statsContainer {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.statsContainer > * {
+  min-width: 0;
+}
+
+/* Filter section */
+
+.filterSection {
+  min-width: 0;
+  margin-bottom: 24px;
+}
+
+/* Avoid duplicate margins from the filter component */
+
+.filterSection > * {
+  margin-bottom: 0;
+}
+
+/* Results section */
+
+.resultsSection {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Common UI states */
+
+.loadingState,
+.emptyState,
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 300px;
+  padding: 40px 24px;
+  box-sizing: border-box;
+
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  text-align: center;
+}
+
+/* Loading state */
+
+.loadingState {
+  gap: 16px;
+}
+
+.loadingState p {
+  margin: 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Empty state */
+
+.emptyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  margin-bottom: 18px;
+
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  color: #64748b;
+}
+
+.emptyState h3,
+.errorState h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.emptyState p,
+.errorState p {
+  max-width: 380px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+/* Clear filters button */
+
+.clearButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-top: 22px;
+  min-height: 38px;
+  padding: 8px 16px;
+
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.clearButton:hover {
+  background: #f1f5f9;
+}
+
+/* Error state */
+
+.errorIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 60px;
+  height: 60px;
+  margin-bottom: 18px;
+
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+  color: #dc2626;
+}
+
+/* Retry button */
+
+.retryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin-top: 22px;
+  min-height: 38px;
+  padding: 8px 16px;
+
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  border-radius: 7px;
+
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.retryButton:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* Keyboard accessibility */
+
+.refreshButton:focus-visible,
+.clearButton:focus-visible,
+.retryButton:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 3px;
+}
+
+/* Refresh animation */
+
+.spinning {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Large desktop */
+
+@media (min-width: 1600px) {
+  .statsContainer {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Small desktop and tablet */
+
+@media (max-width: 1100px) {
+  .container {
+    padding: 22px 20px 32px;
+  }
+
+  .statsContainer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .container {
+    padding: 18px 14px 28px;
+  }
+
+  .breadcrumb {
+    font-size: 12px;
+    margin-bottom: 15px;
+  }
+
+  .pageHeader {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .headerContent h1 {
+    font-size: 23px;
+    letter-spacing: -0.5px;
+  }
+
+  .headerContent p {
+    font-size: 13px;
+  }
+
+  .refreshButton {
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  .summarySection {
+    margin-bottom: 20px;
+  }
+
+  .sectionHeader {
+    margin-bottom: 12px;
+  }
+
+  .sectionHeader > span {
+    font-size: 11px;
+  }
+
+  .statsContainer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .filterSection {
+    margin-bottom: 18px;
+  }
+
+  .loadingState,
+  .emptyState,
+  .errorState {
+    min-height: 260px;
+    padding: 30px 18px;
+    border-radius: 10px;
+  }
+
+  .emptyState h3,
+  .errorState h3 {
+    font-size: 16px;
+  }
+
+  .emptyState p,
+  .errorState p {
+    font-size: 13px;
+  }
+}
+
+/* Very small screens */
+
+@media (max-width: 360px) {
+  .statsContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionHeader > span {
+    display: none;
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+
+  .refreshButton,
+  .clearButton,
+  .retryButton {
+    transition: none;
+  }
+}
+
+/* ==============================
+   Pagination
+============================== */
+
+.paginationContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  margin-top: 16px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.paginationInfo {
+  font-size: 14px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.paginationInfo strong {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.paginationActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.paginationButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.paginationButton:not(:disabled):hover {
+  background-color: #eff6ff;
+  color: #2563eb;
+  border-color: #93c5fd;
+}
+
+.paginationButton:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.paginationButton:focus-visible {
+  outline: 3px solid #bfdbfe;
+  outline-offset: 2px;
+}
+
+.paginationButton:disabled {
+  background-color: #f8fafc;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  cursor: not-allowed;
+}
+
+.paginationButton svg {
+  flex-shrink: 0;
+}
+
+/* ==============================
+   Responsive Pagination
+============================== */
+
+@media (max-width: 600px) {
+  .paginationContainer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .paginationInfo {
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .paginationActions {
+    width: 100%;
+  }
+
+  .paginationButton {
+    flex: 1;
+    padding: 10px 12px;
+  }
+}

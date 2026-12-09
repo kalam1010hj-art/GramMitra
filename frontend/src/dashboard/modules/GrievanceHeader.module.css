@@ -1,0 +1,235 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px;
+  background: white;
+  border: 1px solid #d0d2d4;
+  border-radius: 14px;
+  box-shadow: rgba(208, 165, 165, 0.409) 2px 2px 30px ;
+}
+
+/* Back Navigation */
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.backLink:hover {
+  color: #2563eb;
+}
+
+/* Header */
+
+.headerContent {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.information {
+  flex: 1;
+  min-width: 0;
+}
+
+.reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.title {
+  margin: 14px 0;
+  color: #0f172a;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Metadata */
+
+.metadata {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+/* Status Badges */
+
+.pending {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.in_progress {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.resolved {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.rejected {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* Priority Badges */
+
+.low {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.medium {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.high {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.urgent {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Action Buttons */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.editButton,
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.editButton {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.editButton:hover {
+  background: #1d4ed8;
+}
+
+.deleteButton {
+  border: 1px solid #fecaca;
+  background: #ffffff;
+  color: #dc2626;
+}
+
+.deleteButton:hover {
+  background: #fef2f2;
+  border-color: #f87171;
+}
+
+.editButton:focus-visible,
+.deleteButton:focus-visible,
+.backLink:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+  .headerContent {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .editButton,
+  .deleteButton {
+    flex: 1;
+    padding: 11px;
+  }
+
+  .metadata {
+    gap: 9px;
+  }
+
+  .date {
+    width: 100%;
+    margin-top: 5px;
+  }
+}

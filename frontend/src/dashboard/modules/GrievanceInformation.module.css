@@ -1,0 +1,250 @@
+.container {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Section Header */
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.headerIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 10px;
+}
+
+.sectionHeader h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: #0f172a;
+}
+
+.sectionHeader p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* Information Grid */
+
+.informationGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  padding: 24px;
+}
+
+.infoItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.infoIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  background: #f1f5f9;
+  border-radius: 8px;
+  color: #64748b;
+}
+
+.infoContent {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.value {
+  margin: 0;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+/* Description */
+
+.descriptionSection {
+  margin: 0 24px;
+  padding: 24px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.descriptionSection h3,
+.attachmentSection h3 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.description {
+  margin: 14px 0 0;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Attachment */
+
+.attachmentSection {
+  padding: 0 24px 24px;
+}
+
+.attachmentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.attachmentHeader h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.attachmentHeader h3 svg {
+  color: #64748b;
+}
+
+.viewLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.viewLink:hover {
+  text-decoration: underline;
+}
+
+.imageContainer {
+  display: block;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.imageContainer:hover .image {
+  transform: scale(1.02);
+}
+
+/* Empty Attachment State */
+
+.noAttachment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 35px 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.noAttachment svg {
+  color: #94a3b8;
+  margin-bottom: 5px;
+}
+
+.noAttachment p {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.noAttachment span {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+  .sectionHeader {
+    padding: 18px;
+  }
+
+  .informationGrid {
+    grid-template-columns: 1fr;
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .descriptionSection {
+    margin: 0 18px;
+    padding: 18px 0;
+  }
+
+  .description {
+    padding: 14px;
+  }
+
+  .attachmentSection {
+    padding: 0 18px 18px;
+  }
+
+  .image {
+    max-height: 250px;
+  }
+
+  .sectionHeader h2 {
+    font-size: 16px;
+  }
+}

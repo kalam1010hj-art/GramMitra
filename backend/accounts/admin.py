@@ -17,6 +17,7 @@ class CustomUserAdmin(UserAdmin):
     model = User
 
     list_display = (
+        "id",
         "username",
         "phone",
         "full_name",
@@ -51,6 +52,7 @@ class CustomUserAdmin(UserAdmin):
 
         ("Personal Information", {
             "fields": (
+                
                 "full_name",
                 "email",
                 "profile_image",

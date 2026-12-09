@@ -105,7 +105,7 @@ class Grievance(models.Model):
         null=True,
         blank=True
     )
-
+    
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
 

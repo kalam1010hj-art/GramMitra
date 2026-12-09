@@ -12,7 +12,11 @@ import EditProfile from "./pages/EditProfile"
 import Grievances from "./pages/Grievances"
 import GrievanceDetails from "./pages/GrievanceDetails"
 import PostGrievance from "./pages/PostGrievance"
-
+import Overview from "./dashboard/pages/Overview"
+import DashboardLayout from "./dashboard/layouts/DashboardLayout" 
+// Grievances Management import
+import ManageGrievances from './dashboard/pages/grievances/ManageGrievances'
+import ManageGrievanceDetails from "./dashboard/pages/grievances/ManageGrievanceDetails"
 function App(){
 
   return (
@@ -21,7 +25,7 @@ function App(){
      
       <Routes>
         <Route element={<MainLayout/>}>
-        <Route path="" element={<Home/>}/>
+        <Route index element={<Home/>}/>
         <Route path="/schemes/" element={<Schemes/>}/>
         <Route path="schemes/:id" element={<SchemeDetails/>}/>
         <Route path="/notices" element={<Notices/>}/>
@@ -31,6 +35,12 @@ function App(){
         <Route path="/grievances" element={<Grievances/>}/>
         <Route path="/grievances/:id" element={<GrievanceDetails/>}/>
         <Route path="/grievances/create" element={<PostGrievance/>}/>
+        
+        </Route>
+        <Route path="/dashboard" element={<DashboardLayout />}>
+             <Route index element={<Overview />} />
+              <Route path="grievances/" element={<ManageGrievances />} />
+              <Route path="grievances/:id" element={<ManageGrievanceDetails />} />
         </Route>
         <Route  path="login/" element={<Login/>} />
         <Route  path="register/" element={<Register/>} />

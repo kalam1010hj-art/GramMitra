@@ -20,10 +20,8 @@ class GrievancePermissions(BasePermission):
     def has_object_permission(self, request, view, obj):
 
 
-        if request.method in SAFE_METHODS:
-            return (is_owner or is_official)
+        
         user = request.user
-
         if user.role == "admin":
             return True
         
@@ -31,7 +29,7 @@ class GrievancePermissions(BasePermission):
         is_official = user.role == "official"
 
         is_assigned_official = (
-            user.role == "official"
+            is_official
             and obj.assigned_to_id == user.id
         )
 
@@ -50,8 +48,7 @@ class GrievancePermissions(BasePermission):
 class GrievanceUpdatePermissions(BasePermission):
     message = "You do not have permission to perform this action."
     def has_permission(self, request, view):
-        if request.method in SAFE_METHODS:
-            return True
+        
         user = request.user
         if (user.is_authenticated):
             is_official = request.user.role == "official"
@@ -79,4 +76,30 @@ class GrievanceUpdatePermissions(BasePermission):
 
 
 
+# Permissions for Dashboard
+
+from rest_framework.permissions import BasePermission
+
+
+class ManageGrievancePermissions(BasePermission):
+
+    def has_permission(self, request, view):
+        user = request.user
+
+        return (
+            user.is_authenticated
+            and user.role in ["admin", "official"]
+        )
+
+    def has_object_permission(self, request, view, obj):
+        user = request.user
+
+        if user.role == "admin":
+            return True
+
+        return (
+            user.role == "official"
+            and user.id == obj.assigned_to_id
+        )
+        
         
