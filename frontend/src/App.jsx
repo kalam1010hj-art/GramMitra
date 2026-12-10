@@ -1,5 +1,5 @@
-import { Route,Routes,Navigate } from "react-router-dom"
-import { useContext } from "react"
+import { Route,Routes,Navigate,useLocation } from "react-router-dom"
+import { useContext, useLayoutEffect } from "react"
 import { AuthContext } from "./context/AuthProvider"
 import Schemes from "./pages/Schemes"
 import SchemeDetails from "./pages/SchemeDetails"
@@ -33,6 +33,11 @@ function ProtectedComplaintForm(){
   return IsAuthenticated ? <PostGrievance/> : <Navigate to="/login/" replace />;
 }
 function App(){
+  const { pathname, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash]);
 
   return (
     <div>
