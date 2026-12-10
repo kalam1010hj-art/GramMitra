@@ -86,7 +86,7 @@ function GrievanceTable({ grievances = [] }) {
 
       {/* Table */}
 
-      <div className={styles.tableWrapper}>
+      <div className={styles.tableWrapper} tabIndex={0} role="region" aria-label="Grievances table">
         <table className={styles.table}>
           <thead>
             <tr>

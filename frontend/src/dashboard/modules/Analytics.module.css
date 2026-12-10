@@ -14,3 +14,10 @@
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.metric,.panel{padding:14px}.chart{height:115px}.controls{width:100%}.controls label{flex:1}.chartDates{font-size:10px}}
 @media(max-width:360px){.metrics{gap:8px}.metric{padding:10px}.chart{gap:1px}}
+
+@media (max-width: 47.99rem) {
+  .page h1 { font-size: var(--gm-page-title); }
+  .page h2 { font-size: var(--gm-section-title); }
+  .controls { flex-wrap: wrap; }
+  .metric, .panel { padding: .75rem; border-radius: var(--gm-card-radius); }
+}

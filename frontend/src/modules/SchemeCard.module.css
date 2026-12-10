@@ -320,3 +320,10 @@
     transform: none;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .card { padding: .875rem; border-radius: var(--gm-card-radius); box-shadow: var(--gm-card-shadow); }
+  .title { font-size: var(--gm-card-title); }
+  .description { font-size: .875rem; line-height: 1.5; }
+  .detailsButton { min-height: var(--gm-control); font-size: .875rem; }
+}

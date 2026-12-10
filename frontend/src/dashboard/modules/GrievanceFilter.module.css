@@ -419,3 +419,9 @@
     animation: none;
   }
 }
+@media (max-width: 47.99rem) {
+  .filterPanel { padding: .875rem; border-radius: var(--gm-card-radius); }
+  .panelHeader { gap: .75rem; margin-bottom: 1rem; }
+  .headerLeft h2 { font-size: var(--gm-section-title); }
+  .filterGrid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+}

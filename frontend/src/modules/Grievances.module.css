@@ -846,3 +846,12 @@
     font-size: 1rem;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .hero, .grievances { padding-inline: var(--gm-gutter); }
+  .hero { padding-block: var(--gm-section-space); gap: .75rem; }
+  .heroContent p, .sectionHeading p { font-size: var(--gm-body); line-height: 1.5; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .filters { padding: .75rem; border-radius: var(--gm-card-radius); }
+  .primaryButton, .filterButton, .clearButton, .paginationButton { min-height: var(--gm-control); font-size: .875rem; }
+}

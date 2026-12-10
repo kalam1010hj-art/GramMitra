@@ -528,7 +528,7 @@
 @media (max-width: 1050px) {
 
   .header {
-    height: 68px;
+    height: var(--gm-compact-header);
   }
 
   .navbar {
@@ -560,11 +560,11 @@
 
     display: block;
 
-    top: 68px;
+    top: var(--gm-compact-header);
     right: 0;
 
     width: min(380px, 100%);
-    height: calc(100dvh - 68px);
+    height: calc(100dvh - var(--gm-compact-header));
 
     background: #ffffff;
 
@@ -601,7 +601,7 @@
     display: flex;
     flex-direction: column;
 
-    padding: 25px 20px;
+    padding: 1rem var(--gm-gutter);
   }
 
 
@@ -614,7 +614,7 @@
   .mobileNavHeader h3 {
     margin: 0 0 6px;
 
-    font-size: 19px;
+    font-size: var(--gm-card-title);
     font-weight: 800;
 
     color: #1c402c;
@@ -626,7 +626,7 @@
     font-size: 12px;
     line-height: 1.6;
 
-    color: #839187;
+    color: var(--gm-muted);
   }
 
 
@@ -741,7 +741,7 @@
   .mobileLogoutButton {
     width: 100%;
 
-    min-height: 47px;
+    min-height: var(--gm-control);
 
     display: flex;
     align-items: center;
@@ -749,11 +749,11 @@
 
     gap: 10px;
 
-    padding: 12px 16px;
+    padding: .5rem 1rem;
 
     border-radius: 11px;
 
-    font-size: 13px;
+    font-size: .875rem;
     font-weight: 700;
     font-family: inherit;
 
@@ -862,10 +862,10 @@
 
     position: fixed;
 
-    inset: 68px 0 0;
+    inset: var(--gm-compact-header) 0 0;
 
     width: 100%;
-    height: calc(100dvh - 68px);
+    height: calc(100dvh - var(--gm-compact-header));
 
     background: rgba(12, 35, 22, 0.42);
 
@@ -923,7 +923,7 @@
   }
 
   .mobileNav {
-    padding: 23px 17px;
+    padding: .75rem var(--gm-gutter);
   }
 
 }
@@ -999,5 +999,28 @@
 @media (max-width: 360px) {
   .tagline { display: none; }
   .brandName { font-size: 1rem; }
-  .navbar { padding-inline: .5rem; }
+  .navbar { padding-inline: var(--gm-gutter); }
+}
+
+@media (max-width: 1050px) {
+  .logo { width: 2rem; height: 2rem; flex: none; }
+  .logo svg { width: 1.125rem; height: 1.125rem; }
+  .mobileNavHeader { margin-bottom: .75rem; }
+  .mobileNavLink { min-height: var(--gm-control); padding: .375rem .5rem; gap: .5rem; }
+  .mobileLinkIcon { width: 2rem; height: 2rem; }
+  .mobileActions { margin-top: 1rem; padding-top: 1rem; gap: .5rem; }
+}
+@media (max-width: 480px) {
+  .brandName { font-size: 1.0625rem; }
+  .mobileHeaderActions { gap: .25rem; }
+  .mobileQuickProfile, .mobileDashboardShortcut { width: 2.5rem; height: 2.5rem; min-height: 2.5rem; }
+}
+
+@media (max-width: 360px) {
+  .navbar { justify-content: flex-start; gap: .25rem; }
+  .brand { flex: 1 1 auto; gap: .25rem; }
+  .brandContent { min-width: 0; }
+  .brandName { font-size: .9375rem; }
+  .logo { width: 1.75rem; height: 1.75rem; }
+  .menuToggle { width: 2.5rem; height: 2.5rem; }
 }

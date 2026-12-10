@@ -108,8 +108,8 @@
 @media (max-width: 600px) {
 
   .label {
-    padding: 14px 12px;
-    font-size: 11px;
+    padding: .5rem var(--gm-gutter);
+    font-size: .75rem;
   }
 
   .label svg {
@@ -118,7 +118,7 @@
 
   .notice {
     font-size: 12px;
-    padding: 0 20px;
+    padding: 0 .75rem;
   }
 
 }
@@ -131,4 +131,8 @@
   .tickerWrapper {
     overflow-x: auto;
   }
+}
+@media (max-width: 600px) {
+  .ticker { min-height: 2.5rem; margin-block: 0; }
+  .label { min-height: 2.5rem; gap: .375rem; background: var(--gm-teal); }
 }

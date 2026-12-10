@@ -61,6 +61,8 @@ function ResidentInformation({ grievance }) {
         <div className={styles.avatar}>
           {user?.profile_image ? (
             <img
+              loading="lazy"
+              decoding="async"
               src={user.profile_image}
               alt={user?.full_name || "Resident"}
             />

@@ -457,3 +457,12 @@
     font-size: 1rem;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .page { padding-inline: var(--gm-gutter); }
+  .brand { margin-bottom: 1rem; font-size: 1.125rem; }
+  .loginCard { padding: 1rem; border-radius: var(--gm-card-radius); }
+  .form { gap: 1rem; }
+  .inputWrapper input, .submitButton { height: var(--gm-control); }
+  .cardHeader p { font-size: .875rem; line-height: 1.5; }
+}

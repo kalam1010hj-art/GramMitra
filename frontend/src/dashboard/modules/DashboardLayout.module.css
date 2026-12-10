@@ -112,3 +112,8 @@
     scroll-behavior: auto;
   }
 }
+
+@media (max-width: 768px) {
+  .dashboard { --header-height: var(--gm-compact-header); }
+  .content { padding: var(--gm-gutter); }
+}

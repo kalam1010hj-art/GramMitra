@@ -603,3 +603,13 @@
     font-size: 1rem;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .page { padding: var(--gm-section-space) var(--gm-gutter); }
+  .hero { padding: 1rem; border-radius: var(--gm-card-radius); }
+  .heroDescription { font-size: var(--gm-body); line-height: 1.5; }
+  .filterSection { padding: .75rem; border-radius: var(--gm-card-radius); }
+  .filterHeading h2, .resultsHeader h2 { font-size: var(--gm-section-title); }
+  .schemeGrid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .formBtn, .resetBtn, .pagination button { min-height: var(--gm-control); font-size: .875rem; }
+}

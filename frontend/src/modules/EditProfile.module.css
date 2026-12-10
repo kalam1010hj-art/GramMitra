@@ -818,3 +818,14 @@
     margin: 0 18px 18px;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .page { padding: 1rem var(--gm-gutter) var(--gm-section-space); }
+  .pageHeader h1 { font-size: var(--gm-page-title); }
+  .breadcrumb, .pageHeader { margin-bottom: 1rem; }
+  .formCard, .profileSummary, .securityCard { border-radius: var(--gm-card-radius); }
+  .formSection, .formActions, .securityCard { padding: .875rem; }
+  .formGrid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .photoButtons { flex-wrap: wrap; }
+  .cancelButton, .saveButton, .uploadButton, .removeButton { min-height: var(--gm-control); font-size: .875rem; }
+}

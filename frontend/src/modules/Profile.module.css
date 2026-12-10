@@ -670,3 +670,12 @@
 
 .page { background: var(--gm-paper); }
 .pageHeader h1 { font-size: var(--gm-page-title); overflow-wrap: anywhere; }
+
+@media (max-width: 47.99rem) {
+  .page { padding: 1rem var(--gm-gutter) var(--gm-section-space); }
+  .pageHeader { margin-bottom: 1rem; }
+  .profileCard, .infoCard, .sideCard, .communityCard { border-radius: var(--gm-card-radius); }
+  .profileContent, .infoCard, .sideCard, .communityCard { padding: .875rem; }
+  .sectionHeader h2 { font-size: var(--gm-section-title); }
+  .cover { height: 4.5rem; }
+}

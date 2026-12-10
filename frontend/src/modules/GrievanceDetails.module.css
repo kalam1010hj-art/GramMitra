@@ -266,3 +266,14 @@
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 @media (max-width: 600px) { .feedbackCard { margin-top: 28px; padding: 40px 22px; min-height: 310px; } }
 
+@media (max-width: 47.99rem) {
+  .page { padding: 1rem var(--gm-gutter) var(--gm-section-space); }
+  .heading { margin-block: .75rem 1rem; gap: .75rem; }
+  .heading h1, .feedbackCard h1 { font-size: var(--gm-page-title); }
+  .heroUpper h2 { font-size: var(--gm-section-title); }
+  .heroUpper, .heroFooter, .helpCard { padding: .875rem; }
+  .heroCard, .card, .helpCard { border-radius: var(--gm-card-radius); }
+  .heroDescription, .detailBlock p { font-size: var(--gm-body); line-height: 1.5; color: var(--gm-muted); }
+  .copyButton { width: 2.5rem; height: 2.5rem; flex: none; }
+  .attachmentLink img { width: min(100%, 16rem); height: auto; max-height: 11.25rem; aspect-ratio: 16 / 10; }
+}

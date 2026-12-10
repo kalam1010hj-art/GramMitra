@@ -926,3 +926,15 @@
     font-size: 1rem;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .page { padding: 1rem var(--gm-gutter); }
+  .container { min-height: 0; border-radius: var(--gm-card-radius); }
+  .rightSection { padding: 1rem; }
+  .formHeader { margin-bottom: 1rem; }
+  .formHeader h2 { font-size: var(--gm-section-title); }
+  .form { gap: .75rem; }
+  .inputWrapper, .submitButton { height: var(--gm-control); }
+  .mobileBrand { margin-bottom: 1rem; }
+  .formRow { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+}

@@ -114,6 +114,7 @@ function GrievanceInformation({ grievance }) {
             className={styles.imageContainer}
           >
             <img
+              decoding="async"
               src={grievance.image}
               alt={`Attachment for ${grievance.title}`}
               className={styles.image}

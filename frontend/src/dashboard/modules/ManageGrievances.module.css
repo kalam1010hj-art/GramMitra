@@ -542,3 +542,10 @@
     padding: 10px 12px;
   }
 }
+.headerContent h1 { font-size: var(--gm-page-title); }
+
+@media (max-width: 47.99rem) {
+  .pageHeader { gap: .75rem; margin-bottom: 1rem; }
+  .sectionHeader h2 { font-size: var(--gm-section-title); }
+  .refreshButton { min-height: var(--gm-control); font-size: .875rem; }
+}
