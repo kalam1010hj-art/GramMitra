@@ -83,9 +83,9 @@ function PostGrievance() {
       })
       .catch((error) => {
         if (error.response) {
-          setError(`Server says: ${error.response.status}`);
+          setError(`Server says: ${error.message}`);
         } else if (error.request) {
-          setError("Unable to reach server.");
+          setError("Unable to reach server,Try again.");
         } else {
           setError("Something went wrong.");
         }
@@ -191,13 +191,14 @@ function PostGrievance() {
 
           <div className={styles.formRow}>
             <div className={styles.inputCtn}>
-              <label htmlFor="Category">Category</label>
+              <label htmlFor="Category">Category<span>*</span></label>
 
               <select
                 name="category"
                 id="Category"
                 value={formData.category}
                 onChange={handleOnchage}
+                required
               >
                 <option value="">Select category</option>
                 <option value="WATER">Water</option>
@@ -220,6 +221,7 @@ function PostGrievance() {
                 value={formData.location}
                 onChange={handleOnchage}
                 placeholder="e.g. Ward 3, Main Road"
+
               />
             </div>
           </div>

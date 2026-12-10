@@ -112,7 +112,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 AUTH_USER_MODEL = "accounts.User" 
 
 DIRECT_URL = os.environ.get("DIRECT_URL")
-print("Direct url _________________________________________________",DIRECT_URL)
+
 if DIRECT_URL:
     # Connect to Supabase PostgreSQL.
     
