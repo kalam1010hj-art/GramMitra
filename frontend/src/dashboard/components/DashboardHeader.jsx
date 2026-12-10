@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import {
   Menu,
-  Bell,
   ChevronDown,
   ChevronRight,
   ExternalLink,
@@ -12,10 +11,10 @@ import {
   LogOut,
   ShieldCheck,
   LayoutDashboard,
-  CheckCircle2,
 } from "lucide-react";
 
 import {AuthContext} from "../../context/AuthProvider.jsx";
+import NotificationBell from "../../components/NotificationBell";
 import styles from "../modules/DashboardHeader.module.css";
 
 const pageTitles = {
@@ -144,47 +143,7 @@ function DashboardHeader({ onToggleSidebar }) {
           <span>View Website</span>
         </Link>
 
-        {/* Notifications */}
-
-        <div className={styles.dropdownContainer}>
-
-          <button
-            type="button"
-            className={`${styles.iconButton} ${
-              activeDropdown === "notifications"
-                ? styles.activeButton
-                : ""
-            }`}
-            onClick={() => toggleDropdown("notifications")}
-            aria-label="Notifications"
-            aria-expanded={activeDropdown === "notifications"}
-          >
-            <Bell size={21} />
-          </button>
-
-          {activeDropdown === "notifications" && (
-            <div className={styles.notificationDropdown}>
-
-              <div className={styles.dropdownHeader}>
-                <h3>Notifications</h3>
-                <span>You're up to date</span>
-              </div>
-
-              <div className={styles.emptyNotifications}>
-
-                <div className={styles.notificationIcon}>
-                  <CheckCircle2 size={27} />
-                </div>
-
-                <h4>All caught up!</h4>
-                <p>No new notifications to display.</p>
-
-              </div>
-
-            </div>
-          )}
-
-        </div>
+        <NotificationBell key={user?.id ?? user?.phone} account={user?.id ?? user?.phone} />
 
         <div className={styles.divider} />
 
