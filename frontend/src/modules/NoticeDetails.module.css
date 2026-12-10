@@ -801,3 +801,7 @@
         animation: none;
     }
 }
+
+.page { background: var(--gm-paper); color: var(--gm-ink); }
+.noticeHeader { border-top: 3px solid #d69043; }
+.title { font-size: var(--gm-page-title); overflow-wrap: anywhere; }

@@ -890,3 +890,7 @@
         line-height: 1.8;
     }
 }
+
+.page { background: var(--gm-paper); color: var(--gm-ink); }
+.hero { background: linear-gradient(115deg, var(--gm-indigo-dark), var(--gm-navy)); padding: clamp(1.25rem, 4vw, 2.5rem); }
+.hero h1 { font-size: var(--gm-page-title); overflow-wrap: anywhere; }

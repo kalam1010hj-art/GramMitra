@@ -3,9 +3,9 @@
 ======================================== */
 
 .container {
-  --primary: #15803d;
-  --primary-dark: #166534;
-  --primary-light: #f0fdf4;
+  --primary: var(--gm-teal);
+  --primary-dark: var(--gm-teal-dark);
+  --primary-light: var(--gm-teal-soft);
   --text-primary: #17251d;
   --text-secondary: #647067;
   --border-color: #e2e8e4;
@@ -829,5 +829,20 @@
   .container * {
     transition: none;
     animation: none;
+  }
+}
+
+/* Match the homepage service accent without changing category or status colors. */
+.container { background-color: var(--gm-paper); color: var(--gm-ink); }
+.hero { background: linear-gradient(115deg, var(--gm-teal-soft), #f8f7f2 75%); border-color: var(--gm-border); }
+.heroContent h1 { font-size: var(--gm-page-title); line-height: 1.14; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.hero { gap: clamp(1.25rem, 3vw, 2rem); padding-block: clamp(1.25rem, 4vw, 2.5rem); }
+.sectionHeading h2 { font-size: var(--gm-section-title); }
+.heroContent h1 span { color: var(--gm-teal-dark); }
+
+/* Keep editing comfortable on small screens without shrinking body text. */
+@media (max-width: 650px) {
+  .container :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    font-size: 1rem;
   }
 }

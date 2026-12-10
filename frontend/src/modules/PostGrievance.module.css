@@ -498,3 +498,16 @@
     animation: none;
   }
 }
+
+.grievanceContainer { background: var(--gm-paper); }
+.pageHeader h1 { font-size: var(--gm-page-title); color: var(--gm-ink); overflow-wrap: anywhere; }
+.badge { color: var(--gm-teal-dark); background: var(--gm-teal-soft); }
+.submitButton { background: var(--gm-teal); }
+.submitButton:hover:not(:disabled) { background: var(--gm-teal-dark); }
+
+/* Keep editing comfortable on small screens without shrinking body text. */
+@media (max-width: 650px) {
+  .grievanceContainer :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    font-size: 1rem;
+  }
+}

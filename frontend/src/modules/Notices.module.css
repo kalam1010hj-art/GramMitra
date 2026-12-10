@@ -3,9 +3,9 @@
 ===================================== */
 
 .page {
-  --primary: #15803d;
-  --primary-dark: #166534;
-  --primary-light: #f0fdf4;
+  --primary: var(--gm-amber);
+  --primary-dark: var(--gm-amber-dark);
+  --primary-light: var(--gm-amber-soft);
   --text-dark: #172b21;
   --text-muted: #64748b;
   --border: #e1e9e4;
@@ -1443,5 +1443,22 @@
 
   .spinner {
     animation: none;
+  }
+}
+
+/* Match the homepage service accent without changing category or status colors. */
+.page { background-color: var(--gm-paper); color: var(--gm-ink); }
+.hero { background: linear-gradient(115deg, var(--gm-amber-soft), #f8f7f2 75%); border-color: var(--gm-border); }
+.heroContent h1 { font-size: var(--gm-page-title); line-height: 1.14; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.heroInner { padding-block: clamp(1.25rem, 4vw, 2.5rem); }
+.sectionTitle h2 { font-size: var(--gm-section-title); }
+.heroContent h1 span { color: var(--gm-amber-dark); }
+.heroIcon { background: var(--gm-amber-soft); border-color: #e6cda6; color: var(--gm-amber-dark); }
+.heroDecorationOne, .heroDecorationTwo { opacity: .2; }
+
+/* Keep editing comfortable on small screens without shrinking body text. */
+@media (max-width: 650px) {
+  .page :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    font-size: 1rem;
   }
 }

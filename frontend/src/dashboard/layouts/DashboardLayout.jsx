@@ -11,7 +11,7 @@ function DashboardLayout() {
   const contentRef = useRef(null);
   const { pathname } = useLocation();
   useEffect(() => { contentRef.current?.scrollTo({ top: 0, behavior: "instant" }); }, [pathname]);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => !window.matchMedia("(max-width: 768px)").matches);
 
   function toggleSidebar() {
     setIsSidebarOpen((prev) => !prev);

@@ -152,7 +152,7 @@
 }
 
 .leftContent h1 {
-  font-size: clamp(30px, 3.1vw, 43px);
+  font-size: var(--gm-page-title);
 
   font-weight: 800;
   line-height: 1.22;
@@ -747,7 +747,7 @@
   }
 
   .leftContent h1 {
-    font-size: 34px;
+    font-size: var(--gm-page-title);
   }
 }
 
@@ -911,5 +911,18 @@
   .inputWrapper,
   .eyeButton {
     transition: none;
+  }
+}
+
+.page { background: var(--gm-paper); }
+.leftSection { background: linear-gradient(145deg, var(--gm-navy), var(--gm-indigo-dark)); }
+.formHeader h2 { font-size: var(--gm-page-title); overflow-wrap: anywhere; }
+.submitButton { background: var(--gm-navy); }
+.submitButton:hover:not(:disabled) { background: #273f5a; }
+
+/* Keep editing comfortable on small screens without shrinking body text. */
+@media (max-width: 650px) {
+  .page :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    font-size: 1rem;
   }
 }

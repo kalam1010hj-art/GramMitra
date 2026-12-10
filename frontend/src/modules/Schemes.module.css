@@ -3,11 +3,11 @@
 ========================= */
 
 .page {
-  --background: #f8faf9;
+  --background: var(--gm-paper);
   --surface: #ffffff;
   --border: #e2e8e5;
-  --primary: #15803d;
-  --primary-hover: #166534;
+  --primary: var(--gm-indigo);
+  --primary-hover: var(--gm-indigo-dark);
   --text: #17251c;
   --muted: #64748b;
 
@@ -585,5 +585,21 @@
 
   .emptyState .resetBtn {
     width: auto;
+  }
+}
+
+/* Match the homepage service accent without changing category or status colors. */
+.page { background-color: var(--gm-paper); color: var(--gm-ink); }
+.hero { background: linear-gradient(115deg, var(--gm-indigo-soft), #f8f7f2 75%); border-color: var(--gm-border); }
+.hero h1 { font-size: var(--gm-page-title); line-height: 1.14; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.hero { min-height: 0; padding: clamp(1.125rem, 4vw, 2.5rem); }
+.hero h1 span, .eyebrow, .filterHeading svg { color: var(--gm-indigo-dark); }
+.heroIcon { color: var(--gm-indigo-dark); background: var(--gm-indigo-soft); }
+@media (max-width: 650px) { .page { padding-top: 1rem; } }
+
+/* Keep editing comfortable on small screens without shrinking body text. */
+@media (max-width: 650px) {
+  .page :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    font-size: 1rem;
   }
 }

@@ -121,7 +121,7 @@
 
 .welcome h1 {
   margin-top: 17px;
-  font-size: clamp(25px, 3vw, 36px);
+  font-size: var(--gm-page-title);
   font-weight: 750;
   letter-spacing: -1px;
   line-height: 1.2;
@@ -489,7 +489,7 @@
 }
 
 .circleInner strong {
-  font-size: 36px;
+  font-size: var(--gm-page-title);
   letter-spacing: -1.5px;
 }
 
