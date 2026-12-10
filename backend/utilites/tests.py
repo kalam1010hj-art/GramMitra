@@ -1,4 +1,9 @@
+from importlib import import_module
+from unittest import skipUnless
+
+from django.apps import apps
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, connection, transaction
 from rest_framework.test import APITestCase
 from .models import Utility, UtilitySchedule
 
@@ -59,3 +64,33 @@ class UtilityManagementTests(APITestCase):
             "is_active": True}, format="json")
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(len(self.client.get(self.detail).data["schedules"]), 1)
+
+    @skipUnless(connection.vendor == "postgresql", "Legacy schema repair is PostgreSQL-specific")
+    def test_dashboard_can_save_with_legacy_day_column(self):
+        """Preserve old day values and allow inserts that omit the obsolete field."""
+        legacy = UtilitySchedule.objects.create(
+            utility=self.utility, start_time="08:30", end_time="09:00",
+        )
+        table = connection.ops.quote_name(UtilitySchedule._meta.db_table)
+        with connection.cursor() as cursor:
+            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            cursor.execute(f"ALTER TABLE {table} ADD COLUMN day varchar(10) NOT NULL DEFAULT 'MONDAY'")
+            cursor.execute(f"ALTER TABLE {table} ALTER COLUMN day DROP DEFAULT")
+        self.client.force_authenticate(user=self.users["admin"])
+
+        with self.assertRaisesRegex(IntegrityError, r'null value in column "day"'):
+            with transaction.atomic():
+                self.client.post(self.schedules, self.payload, format="json")
+
+        repair = import_module("utilites.migrations.0003_allow_legacy_schedule_day")
+        with connection.schema_editor(atomic=False) as schema_editor:
+            repair.allow_legacy_schedule_day(apps, schema_editor)
+            repair.allow_legacy_schedule_day(apps, schema_editor)
+
+        response = self.client.post(self.schedules, self.payload, format="json")
+        self.assertEqual(response.status_code, 201, response.data)
+        with connection.cursor() as cursor:
+            cursor.execute(f"SELECT day FROM {table} WHERE id IN (%s, %s) ORDER BY id",
+                           [legacy.pk, response.data["id"]])
+            self.assertEqual(cursor.fetchall(), [("MONDAY",), (None,)])
+        self.assertEqual(len(self.client.get("/utility/").data[0]["schedules"]), 2)
