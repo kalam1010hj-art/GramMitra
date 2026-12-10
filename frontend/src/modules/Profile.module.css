@@ -667,3 +667,6 @@
 /* Profile actions are real navigation links, styled consistently with buttons. */
 .grievanceButton{text-decoration:none;box-sizing:border-box;min-height:44px}
 .settingLink{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:12px 0;color:#17231d;text-decoration:none;font-size:14px;font-weight:600}.settingLink+.settingLink{border-top:1px solid #e2e8f0}.settingLink:hover{color:#047857}
+
+.page { background: var(--gm-paper); }
+.pageHeader h1 { font-size: var(--gm-page-title); overflow-wrap: anywhere; }

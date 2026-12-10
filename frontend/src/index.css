@@ -13,3 +13,35 @@ body {
     width: 100%;
     min-width: 0;
 }
+/* Shared civic palette and compact, zoom-friendly type scale. */
+:root {
+    --gm-ink: #172a3f;
+    --gm-muted: #4d5d70;
+    --gm-navy: #182f49;
+    --gm-paper: #f8f7f2;
+    --gm-border: #dce3e9;
+    --gm-teal: #17665f;
+    --gm-teal-dark: #104d48;
+    --gm-teal-soft: #e4f3ef;
+    --gm-indigo: #4b4891;
+    --gm-indigo-dark: #393670;
+    --gm-indigo-soft: #eeedfb;
+    --gm-amber: #8b4915;
+    --gm-amber-dark: #71360e;
+    --gm-amber-soft: #fff2dd;
+    --gm-focus: #1d62ae;
+    --gm-display: clamp(1.75rem, 1.15rem + 2.4vw, 2.75rem);
+    --gm-page-title: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
+    --gm-section-title: clamp(1.25rem, 1.075rem + .75vw, 1.625rem);
+}
+
+body {
+    background: var(--gm-paper);
+    color: var(--gm-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--gm-focus);
+    outline-offset: 3px;
+}

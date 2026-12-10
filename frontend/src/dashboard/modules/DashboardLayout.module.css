@@ -1,9 +1,9 @@
 .dashboard {
   --sidebar-width: 260px;
   --header-height: 78px;
-  --background: #f5f7f6;
-  --primary: #15803d;
-  --border: #e5eae7;
+  --background: #eef2f8;
+  --primary: var(--gm-navy);
+  --border: var(--gm-border);
 
   display: flex;
 

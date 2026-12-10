@@ -445,3 +445,15 @@
     font-size: 12.5px;
   }
 }
+
+.page { background: radial-gradient(ellipse at top, #e5edf9, transparent 62%), var(--gm-paper); padding-block: clamp(1rem, 5vw, 3rem); }
+.brandIcon, .submitButton { background: var(--gm-navy); }
+.submitButton:hover:not(:disabled) { background: #273f5a; }
+.cardHeader h1 { font-size: var(--gm-page-title); overflow-wrap: anywhere; }
+
+/* Keep editing comfortable on small screens without shrinking body text. */
+@media (max-width: 650px) {
+  .page :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    font-size: 1rem;
+  }
+}

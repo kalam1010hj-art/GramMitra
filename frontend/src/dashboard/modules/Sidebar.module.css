@@ -1,10 +1,10 @@
 .sidebar {
-  --primary: #15803d;
-  --primary-dark: #166534;
-  --primary-light: #f0fdf4;
-  --text-primary: #17251d;
+  --primary: var(--gm-navy);
+  --primary-dark: var(--gm-indigo-dark);
+  --primary-light: var(--gm-indigo-soft);
+  --text-primary: var(--gm-ink);
   --text-secondary: #64748b;
-  --border: #e5eae7;
+  --border: var(--gm-border);
 
   position: relative;
   flex-shrink: 0;

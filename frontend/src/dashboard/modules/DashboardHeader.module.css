@@ -1,9 +1,9 @@
 .header {
-  --primary: #15803d;
-  --primary-light: #f0fdf4;
-  --text-primary: #17251d;
+  --primary: var(--gm-navy);
+  --primary-light: var(--gm-indigo-soft);
+  --text-primary: var(--gm-ink);
   --text-secondary: #64748b;
-  --border: #e5eae7;
+  --border: var(--gm-border);
 
   position: sticky;
   top: 0;
@@ -216,7 +216,7 @@
   flex-shrink: 0;
 
   border-radius: 12px;
-  background: linear-gradient(135deg, #15803d, #22c55e);
+  background: linear-gradient(135deg, var(--gm-navy), var(--gm-indigo));
 
   color: #ffffff;
   font-size: 15px;
@@ -322,7 +322,7 @@
 
 .profileDropdownHeader {
   padding: 20px;
-  background: linear-gradient(135deg, #ffffff, #f0fdf4);
+  background: linear-gradient(135deg, white, var(--gm-indigo-soft));
   border-bottom: 1px solid var(--border);
 }
 
