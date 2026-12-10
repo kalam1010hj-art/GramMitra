@@ -511,3 +511,12 @@
     font-size: 1rem;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .grievanceContainer { padding: 1rem var(--gm-gutter) var(--gm-section-space); }
+  .pageHeader { margin-bottom: 1rem; }
+  .formContainer { padding: 1rem; border-radius: var(--gm-card-radius); }
+  .inputCtn :is(input:not([type="file"]), select), .submitButton { min-height: var(--gm-control); padding-block: .5rem; }
+  .formHeader h2 { font-size: var(--gm-section-title); }
+  .formRow { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+}

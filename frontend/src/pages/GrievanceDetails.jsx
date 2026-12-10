@@ -433,7 +433,7 @@ export default function GrievanceDetails() {
                 <span className={styles.blockLabel}>Supporting photo</span>
                 {grievance.image ? (
                   <a href={grievance.image} target="_blank" rel="noreferrer" className={styles.attachmentLink}>
-                    <img src={grievance.image} alt="Photo attached to grievance" />
+                    <img loading="lazy" decoding="async" src={grievance.image} alt="Photo attached to grievance" />
                     <span>View attached image</span>
                   </a>
                 ) : (

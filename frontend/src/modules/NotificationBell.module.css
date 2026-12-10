@@ -10,3 +10,13 @@
 .item small { display: block; color: #166534; font-weight: bold; }
 .footer { color: #126034; font-weight: 600; }
 @media (max-width: 768px) { .panel { position: fixed; top: auto; right: 10px; margin-top: 8px; } }
+
+.panel { overflow-wrap: anywhere; overscroll-behavior: contain; }
+.panel header { flex-wrap: wrap; }
+.panel button { min-height: 2.5rem; }
+@media (max-width: 1050px) {
+  .panel { position: fixed; inset: var(--gm-compact-header) var(--gm-gutter) auto auto;
+    margin: 0; width: min(20rem, calc(100% - 2 * var(--gm-gutter)));
+    max-height: min(90dvh, calc(100dvh - var(--gm-compact-header) - var(--gm-gutter)));
+  }
+}

@@ -592,3 +592,18 @@
     transition: none;
   }
 }
+
+@media (max-width: 768px) {
+  .header { min-height: var(--gm-compact-header); padding: .25rem var(--gm-gutter); gap: .5rem; }
+  .leftSection, .rightSection { gap: .5rem; }
+  .pageTitle { font-size: var(--gm-card-title); }
+  .menuButton, .iconButton { width: 2.5rem; height: 2.5rem; }
+  .profileButton { min-height: var(--gm-control); padding: .25rem; }
+  .avatar { width: 2rem; height: 2rem; }
+  .profileDropdown {
+    position: fixed; top: var(--gm-compact-header); right: var(--gm-gutter);
+    width: min(16rem, calc(100% - 2 * var(--gm-gutter)));
+    max-height: min(90dvh, calc(100dvh - var(--gm-compact-header) - var(--gm-gutter)));
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+}

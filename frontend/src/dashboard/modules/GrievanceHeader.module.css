@@ -233,3 +233,9 @@
     margin-top: 5px;
   }
 }
+.title { font-size: var(--gm-page-title); line-height: 1.2; }
+
+@media (max-width: 47.99rem) {
+  .headerContent, .metadata { gap: .75rem; }
+  .title { margin-block: .75rem; }
+}

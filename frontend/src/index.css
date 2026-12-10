@@ -30,18 +30,65 @@ body {
     --gm-amber-dark: #71360e;
     --gm-amber-soft: #fff2dd;
     --gm-focus: #1d62ae;
-    --gm-display: clamp(1.75rem, 1.15rem + 2.4vw, 2.75rem);
-    --gm-page-title: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
-    --gm-section-title: clamp(1.25rem, 1.075rem + .75vw, 1.625rem);
+    --gm-display: clamp(1.5rem, 1.125rem + 1.67vw, 1.75rem);
+    --gm-page-title: var(--gm-display);
+    --gm-section-title: clamp(1.25rem, 1.0625rem + .83vw, 1.375rem);
+    --gm-card-title: clamp(1.0625rem, 1rem + .28vw, 1.125rem);
+    --gm-body: .9375rem;
+    --gm-caption: .8125rem;
+    --gm-gutter: clamp(.75rem, 4vw, 1rem);
+    --gm-section-space: clamp(1.5rem, 6vw, 2rem);
+    --gm-card-radius: .75rem;
+    --gm-card-shadow: 0 2px 10px #182f490d;
+    --gm-control: 2.75rem;
+    --gm-compact-header: 3.5rem;
 }
 
 body {
     background: var(--gm-paper);
     color: var(--gm-ink);
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: var(--gm-body);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible {
     outline: 2px solid var(--gm-focus);
     outline-offset: 3px;
+}
+
+/* Defaults stay low-specificity so component-specific affordances still win. */
+:where(h1, h2, h3) { line-height: 1.2; }
+:where(h1) { font-size: var(--gm-page-title); }
+:where(h2) { font-size: var(--gm-section-title); }
+:where(h3) { font-size: var(--gm-card-title); }
+:where(small) { font-size: var(--gm-caption); }
+:where(img, video) { max-inline-size: 100%; block-size: auto; object-fit: cover; }
+:where(iframe, input, select, textarea, fieldset) { max-inline-size: 100%; min-inline-size: 0; }
+:where(button) { font-family: inherit; }
+
+:where(dialog, [role="dialog"]) {
+    max-inline-size: min(100% - 2 * var(--gm-gutter), 42rem);
+    max-block-size: 90vh;
+    max-block-size: 90dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+@media (min-width: 48rem) {
+    :root {
+        --gm-display: clamp(2rem, 1rem + 2.1vw, 3rem);
+        --gm-page-title: clamp(2rem, 1.625rem + .8vw, 2.5rem);
+    }
+}
+
+@media (max-width: 47.99rem) {
+    /* Native text entry stays readable without triggering iOS focus zoom. */
+    #root :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"]), select, textarea) {
+        font-size: 1rem;
+        min-block-size: var(--gm-control);
+    }
+
+    #root :is(button[type="submit"], input[type="submit"]) { min-block-size: var(--gm-control); font-size: .875rem; }
 }

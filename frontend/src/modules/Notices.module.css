@@ -1462,3 +1462,14 @@
     font-size: 1rem;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .heroInner, .main { padding-inline: var(--gm-gutter); }
+  .heroInner { padding-block: var(--gm-section-space); gap: .75rem; }
+  .heroContent p, .cardBody p, .sectionTitle p { font-size: var(--gm-body); line-height: 1.5; }
+  .noticeGrid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .searchSection, .noticeCard, .infoBanner { border-radius: var(--gm-card-radius); }
+  .noticeCard { padding: .875rem; box-shadow: var(--gm-card-shadow); }
+  .cardBody h3 { font-size: var(--gm-card-title); }
+  .searchButton, .paginationButton, .readMore { min-height: var(--gm-control); font-size: .875rem; }
+}
