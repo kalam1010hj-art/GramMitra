@@ -46,12 +46,11 @@ class ProfileEditView(APIView):
     def patch(self,request):
         """Apply partial changes after validation and permission checks."""
         user = request.user
-        print("user : ",user)
-        serializer = ProfileSerializer(instance = user,data =request.data,partial = True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data)
-        return Response(serializer.errors)
+        serializer = ProfileSerializer(instance=user, data=request.data, partial=True,
+                                       context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(UserSerializer(user, context={"request": request}).data)
 
 
 

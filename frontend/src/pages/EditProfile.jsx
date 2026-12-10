@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import {
   ArrowLeft,
@@ -24,7 +24,7 @@ import { updateProfile } from "../services/Authservices";
 import styles from "../modules/EditProfile.module.css";
 
 function EditProfile() {
-  const { user, setUser } = useContext(AuthContext);
+  const { user, token, IsAuthenticated, LoginUser } = useContext(AuthContext);
 
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -174,10 +174,7 @@ function EditProfile() {
         response.data?.user || response.data;
 
       // UPDATE GLOBAL USER INFORMATION
-      setUser((prev) => ({
-        ...prev,
-        ...updatedUser,
-      }));
+      LoginUser(token, { ...user, ...updatedUser });
 
       // RETURN TO PROFILE PAGE
       navigate("/profile", {
@@ -195,8 +192,10 @@ function EditProfile() {
       }
 
       const message =
-        typeof errors.detail === "string"
-          ? errors.detail
+        typeof errors === "string" ? errors
+          : typeof serverData?.detail === "string" ? serverData.detail
+          : !err.response ? "Unable to connect to the server. Please try again."
+          : err.response.status === 400 ? "Please correct the highlighted fields."
           : "Unable to update your profile. Please try again.";
 
       setError(message);
@@ -206,13 +205,8 @@ function EditProfile() {
     }
   };
 
-  if (!user) {
-    return (
-      <div className={styles.loadingPage}>
-        <LoaderCircle size={30} className={styles.spin} />
-        <p>Loading your profile...</p>
-      </div>
-    );
+  if (!IsAuthenticated || !user) {
+    return <Navigate to="/login/" replace />;
   }
 
   const displayImage = preview || user.profile_image;
@@ -408,6 +402,12 @@ function EditProfile() {
 
                     </div>
 
+                    {fieldErrors.profile_image && (
+                      <span className={styles.fieldError}>
+                        {Array.isArray(fieldErrors.profile_image) ? fieldErrors.profile_image.join(" ") : String(fieldErrors.profile_image)}
+                      </span>
+                    )}
+
                     {image && (
                       <span className={styles.selectedFile}>
                         <CheckCircle2 size={14} />
@@ -474,7 +474,7 @@ function EditProfile() {
 
                     {fieldErrors.full_name && (
                       <span className={styles.fieldError}>
-                        {fieldErrors.full_name[0]}
+                        {Array.isArray(fieldErrors.full_name) ? fieldErrors.full_name.join(" ") : String(fieldErrors.full_name)}
                       </span>
                     )}
                   </div>
@@ -526,7 +526,7 @@ function EditProfile() {
 
                     {fieldErrors.email && (
                       <span className={styles.fieldError}>
-                        {fieldErrors.email[0]}
+                        {Array.isArray(fieldErrors.email) ? fieldErrors.email.join(" ") : String(fieldErrors.email)}
                       </span>
                     )}
                   </div>

@@ -24,7 +24,7 @@ export const updateProfile = async (formData) => {
   const token = localStorage.getItem("token");
 
   const response = await axios.patch(
-    `${URL}accounts/profileEditnp`,
+    `${URL}accounts/profileEdit`,
     formData,
     {   
       headers: {
