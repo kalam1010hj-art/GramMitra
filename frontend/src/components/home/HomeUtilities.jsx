@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Clock3 } from "lucide-react";
 import getUtility from "../../services/utility";
 import UtilityCard from "../UtilityCard";
+import Loading from "../Loading";
 import styles from "../../modules/Home.module.css";
 
 const categories = [
@@ -11,26 +12,7 @@ const categories = [
   ["OTHER", "Other"],
 ];
 
-function ScheduleLoading() {
-  return (
-    <div role="status">
-      <span className={styles.visuallyHidden}>Loading service timings</span>
-      <div className={styles.utilityGrid} aria-hidden="true">
-        {[0, 1].map(index => (
-          <div className={styles.skeletonCard} key={index}>
-            <div className={styles.skeletonHeader}>
-              <span className={styles.skeletonIcon} />
-              <span className={styles.skeletonTitle} />
-            </div>
-            <div className={styles.skeletonRow}>
-              <span className={styles.skeletonTime} />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+const SCHEDULE_TIMEOUT_MS = 90_000;
 
 export default function HomeUtilities() {
   const [utilities, setUtilities] = useState([]);
@@ -40,21 +22,32 @@ export default function HomeUtilities() {
   const [revision, refresh] = useState(0);
 
   useEffect(() => {
-    let current = true;
-    setLoading(true);
-    setError("");
-    getUtility()
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    getUtility({ signal, timeout: SCHEDULE_TIMEOUT_MS })
       .then(({ data }) => {
-        if (current) setUtilities(Array.isArray(data) ? data.filter(item => item.is_active) : []);
+        if (signal.aborted) return;
+        if (!Array.isArray(data)) throw new Error("Unexpected utility response");
+        setUtilities(data.filter(item => item.is_active));
       })
-      .catch(() => {
-        if (current) setError("Utility schedules could not be loaded.");
+      .catch(error => {
+        if (signal.aborted) return;
+        setError(error.code === "ECONNABORTED" || error.code === "ETIMEDOUT"
+          ? "Service timings took too long to load."
+          : "Service timings could not be loaded.");
       })
       .finally(() => {
-        if (current) setLoading(false);
+        if (!signal.aborted) setLoading(false);
       });
-    return () => { current = false; };
+    return () => controller.abort();
   }, [revision]);
+
+  function retry() {
+    setError("");
+    setLoading(true);
+    refresh(value => value + 1);
+  }
 
   const available = categories.filter(([key]) => utilities.some(item => item.utility_type === key));
   const showFilters = !loading && !error && available.length > 1;
@@ -85,10 +78,10 @@ export default function HomeUtilities() {
         )}
       </div>
       {loading ? (
-        <ScheduleLoading />
+        <Loading compact message="Loading service timings…" />
       ) : error ? (
         <div role="alert" className={styles.feedback}>
-          {error} <button type="button" onClick={() => refresh(value => value + 1)}>Retry</button>
+          {error} <button type="button" onClick={retry}>Retry</button>
         </div>
       ) : visible.length === 0 ? (
         <p className={styles.feedback}>No utility schedules have been published yet.</p>
