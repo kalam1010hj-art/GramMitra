@@ -8,7 +8,8 @@ export default function getTrickerNotices() {
 }
 
 export function getNotices(url, search) {
-  return axios.get(url || URL + "notices/", { params: { search: search || undefined } });
+  if (url) return axios.get(url);
+  return axios.get(URL + "notices/", { params: { page_size: 10, search: search || undefined } });
 }
 
 export function getNoticeDetails(id) {

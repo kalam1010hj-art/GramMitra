@@ -55,3 +55,31 @@ class NoticeManagementTests(APITestCase):
                 self.assertEqual(self.client.patch(self.detail, {"attachment": ""}, format="multipart").status_code, 200)
                 self.notice.refresh_from_db()
                 self.assertFalse(self.notice.attachment)
+
+    def test_public_notices_show_ten_per_page(self):
+        Notice.objects.bulk_create([
+            Notice(title=f"Schedule update {index}", description="Maintenance")
+            for index in range(11)
+        ])
+
+        first = self.client.get("/notices/")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.data["count"], 12)
+        self.assertEqual(len(first.data["results"]), 10)
+        self.assertIsNotNone(first.data["next"])
+
+        second = self.client.get(first.data["next"])
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(len(second.data["results"]), 2)
+        self.assertIsNone(second.data["next"])
+
+        displayed_ids = [notice["id"] for page in (first, second)
+                         for notice in page.data["results"]]
+        self.assertEqual(displayed_ids, list(
+            Notice.objects.order_by("-published_at", "-pk").values_list("pk", flat=True)
+        ))
+
+        filtered = self.client.get("/notices/", {"search": "Schedule update"})
+        self.assertEqual(filtered.data["count"], 11)
+        self.assertEqual(len(filtered.data["results"]), 10)
+        self.assertEqual(len(self.client.get(filtered.data["next"]).data["results"]), 1)
