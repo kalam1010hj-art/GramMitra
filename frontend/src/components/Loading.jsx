@@ -13,6 +13,7 @@ const defaultMessages = [
 function Loading({
     message,
     messages = defaultMessages,
+    compact = false,
 }) {
     const [index, setIndex] = useState(0);
 
@@ -30,12 +31,12 @@ function Loading({
 
     return (
         <div
-            className={styles.loading}
+            className={compact ? `${styles.loading} ${styles.compact}` : styles.loading}
             role="status"
             aria-live="polite"
         >
 
-            <div className={styles.scene}>
+            <div className={styles.scene} aria-hidden="true">
 
                 {/* Night sky overlay */}
                 <div className={styles.nightSky}></div>
@@ -136,9 +137,11 @@ function Loading({
                     {currentMessage}
                 </h3>
 
-                <p className={styles.subMessage}>
-                    Good things take time. Stay with us!
-                </p>
+                {!compact && (
+                    <p className={styles.subMessage}>
+                        Good things take time. Stay with us!
+                    </p>
+                )}
 
             </div>
 

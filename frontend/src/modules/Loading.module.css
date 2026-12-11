@@ -709,3 +709,28 @@
     }
 }
 
+/* The homepage keeps the village animation without a full-page loading panel. */
+.loading.compact {
+    min-height: 0;
+    padding: clamp(.75rem, 2vw, 1rem);
+    border: 1px solid var(--gm-border);
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: var(--gm-card-shadow);
+}
+
+.compact .scene {
+    width: 100%;
+    height: clamp(10.5rem, 29vw, 13rem);
+    border-radius: .65rem;
+}
+
+.compact .timeLabel { display: none; }
+.compact .messageContainer { margin-top: .65rem; }
+.compact .message { color: var(--gm-navy); font-size: .875rem; }
+
+@media (max-width: 32rem) {
+    .compact .houseOne { left: 9%; transform: scale(.72); }
+    .compact .houseTwo { left: 36%; transform: scale(.85); }
+    .compact .houseThree { right: 4%; transform: scale(.62); }
+}

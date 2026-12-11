@@ -175,54 +175,6 @@
 
 .feedback button { margin-inline-start: .375rem; }
 
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.skeletonCard {
-  padding: clamp(.75rem, 2vw, 1rem);
-  border: 1px solid var(--gm-border);
-  border-radius: .9rem;
-  background: #fff;
-  box-shadow: var(--gm-card-shadow);
-}
-
-.skeletonHeader { display: flex; align-items: center; gap: .65rem; }
-
-.skeletonIcon, .skeletonTitle, .skeletonTime {
-  display: block;
-  background: linear-gradient(100deg, #e1e9f1 30%, #f1f5fa 50%, #e1e9f1 70%);
-  background-size: 220% 100%;
-  animation: skeletonSweep 1.5s ease-in-out infinite;
-}
-
-.skeletonIcon { flex: 0 0 2.375rem; height: 2.375rem; border-radius: .6rem; }
-.skeletonTitle { width: min(48%, 9rem); height: .875rem; border-radius: .25rem; }
-.skeletonRow {
-  display: flex;
-  align-items: center;
-  min-height: 3rem;
-  margin-block-start: .65rem;
-  padding: .65rem .75rem;
-  border: 1px solid #e5edf4;
-  border-radius: .65rem;
-  background: #f6f9fc;
-}
-
-.skeletonTime { width: min(65%, 12rem); height: .75rem; border-radius: .25rem; }
-
-@keyframes skeletonSweep {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
-}
-
 @media (min-width: 34rem) {
   .shortcut { padding: .5rem .75rem; gap: .65rem; }
   .shortcutArrow { display: block; }
@@ -240,5 +192,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .primary, .shortcut { transition: none; }
-  .skeletonIcon, .skeletonTitle, .skeletonTime { animation: none; }
 }
