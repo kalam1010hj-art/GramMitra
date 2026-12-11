@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Eye, EyeOff, LockKeyhole, Phone, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, UserRound, ArrowRight } from "lucide-react";
 import styles from "../modules/Login.module.css";
 import  login from "../services/Authservices"
 import { useContext } from "react";
@@ -100,14 +100,15 @@ function Login() {
             )}
 
             <div className={styles.formGroup}>
-              <label htmlFor="phone">Username</label>
+              <label htmlFor="username">Username</label>
 
               <div className={styles.inputWrapper}>
-                <Phone size={19} className={styles.inputIcon} />
+                <UserRound size={19} className={styles.inputIcon} aria-hidden="true" />
 
                 <input
-                  id="phone"
+                  id="username"
                   type="text"
+                  autoComplete="username"
                   name="username"
                   placeholder="Enter your username"
                   value={formData.username}
