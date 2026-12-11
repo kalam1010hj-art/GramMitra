@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 
 import {AuthContext} from "../../context/AuthProvider.jsx";
-import NotificationBell from "../../components/NotificationBell";
 import styles from "../modules/DashboardHeader.module.css";
 
 const pageTitles = {
@@ -142,8 +141,6 @@ function DashboardHeader({ onToggleSidebar }) {
           <ExternalLink size={16} />
           <span>View Website</span>
         </Link>
-
-        <NotificationBell key={user?.id ?? user?.phone} account={user?.id ?? user?.phone} />
 
         <div className={styles.divider} />
 

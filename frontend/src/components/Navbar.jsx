@@ -27,7 +27,6 @@ import {
   UserRound,
 } from "lucide-react";
 
-import NotificationBell from "./NotificationBell";
 import styles from "../modules/Navbar.module.css";
 import { AuthContext } from "../context/AuthProvider";
 
@@ -342,8 +341,6 @@ function Navbar() {
         {/* ===========================
             DESKTOP ACTIONS
         =========================== */}
-
-        <NotificationBell key={user?.id ?? user?.phone ?? "guest"} account={user?.id ?? user?.phone ?? "guest"} />
 
         <div className={styles.desktopActions}>
           {canManage && <Link to="/dashboard" className={styles.dashboardShortcut} onClick={closeMenus}><LayoutDashboard size={17}/><span>Dashboard</span></Link>}
