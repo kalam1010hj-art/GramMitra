@@ -39,7 +39,7 @@ const utilityConfig = {
   },
 };
 
-function UtilityCard({ utility }) {
+function UtilityCard({ utility, compact = false }) {
 
   const schedules = utility.schedules ?? [];
 
@@ -51,7 +51,7 @@ function UtilityCard({ utility }) {
 
   return (
     <div
-      className={`${styles.container} ${styles[config.theme]}`}
+      className={`${styles.container} ${styles[config.theme]} ${compact ? styles.compact : ""}`}
     >
 
       {/* Utility Header */}
@@ -63,23 +63,29 @@ function UtilityCard({ utility }) {
             <Icon size={25} />
           </div>
 
-          <div className={styles.titleSection}>
-            <h2>{utility.name}</h2>
-            <p>{config.label}</p>
-          </div>
+          {compact ? (
+            <div className={styles.heading}><h3>{utility.name}</h3></div>
+          ) : (
+            <div className={styles.titleSection}>
+              <h2>{utility.name}</h2>
+              <p>{config.label}</p>
+            </div>
+          )}
 
         </div>
 
-        <span
-          className={
-            utility.is_active
-              ? styles.activeBadge
-              : styles.inactiveBadge
-          }
-        >
-          <span className={styles.statusDot}></span>
-          {utility.is_active ? "Enabled" : "Disabled"}
-        </span>
+        {!compact && (
+          <span
+            className={
+              utility.is_active
+                ? styles.activeBadge
+                : styles.inactiveBadge
+            }
+          >
+            <span className={styles.statusDot}></span>
+            {utility.is_active ? "Enabled" : "Disabled"}
+          </span>
+        )}
 
       </div>
 
@@ -91,21 +97,23 @@ function UtilityCard({ utility }) {
       )}
 
       {/* Schedule Header */}
-      <div className={styles.scheduleHeader}>
+      {!compact && (
+        <div className={styles.scheduleHeader}>
 
-        <div className={styles.scheduleTitle}>
-          <Clock3 size={18} />
-          <h3>{config.scheduleTitle}</h3>
+          <div className={styles.scheduleTitle}>
+            <Clock3 size={18} />
+            <h3>{config.scheduleTitle}</h3>
+          </div>
+
+          <span className={styles.scheduleCount}>
+            {schedules.length}{" "}
+            {schedules.length === 1
+              ? "Schedule"
+              : "Schedules"}
+          </span>
+
         </div>
-
-        <span className={styles.scheduleCount}>
-          {schedules.length}{" "}
-          {schedules.length === 1
-            ? "Schedule"
-            : "Schedules"}
-        </span>
-
-      </div>
+      )}
 
       {/* Schedules */}
       <div className={styles.schedules}>
@@ -121,8 +129,8 @@ function UtilityCard({ utility }) {
 
         ) : (
 
-          <div className={styles.emptyState}>
-            <Clock3 size={30} />
+          <div className={compact ? styles.emptySchedule : styles.emptyState}>
+            {!compact && <Clock3 size={30} aria-hidden="true" />}
             <p>No schedules available</p>
           </div>
 
