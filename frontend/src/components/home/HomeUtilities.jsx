@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { Droplets, Zap, Trash2, Settings2, LayoutGrid } from "lucide-react";
 import getUtility from "../../services/utility";
 import UtilityCard from "../UtilityCard";
 import styles from "../../modules/Home.module.css";
 
-const filters = [["ALL","All",LayoutGrid],["WATER","Water",Droplets],["ELECTRICITY","Electricity",Zap],["GARBAGE","Garbage",Trash2],["OTHER","Other",Settings2]];
+const categories = [
+  ["WATER", "Water"],
+  ["ELECTRICITY", "Electricity"],
+  ["GARBAGE", "Garbage"],
+  ["OTHER", "Other"],
+];
 
-// Load public schedules once; category buttons filter the already-loaded data.
 export default function HomeUtilities() {
   const [utilities, setUtilities] = useState([]);
   const [category, setCategory] = useState("ALL");
@@ -16,18 +19,59 @@ export default function HomeUtilities() {
 
   useEffect(() => {
     let current = true;
-    setLoading(true); setError("");
-    getUtility().then(({data}) => {
-      if (current) setUtilities(Array.isArray(data) ? data.filter(item => item.is_active) : []);
-    }).catch(() => { if (current) setError("Utility schedules could not be loaded."); })
-      .finally(() => { if (current) setLoading(false); });
+    setLoading(true);
+    setError("");
+    getUtility()
+      .then(({ data }) => {
+        if (current) setUtilities(Array.isArray(data) ? data.filter(item => item.is_active) : []);
+      })
+      .catch(() => {
+        if (current) setError("Utility schedules could not be loaded.");
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
     return () => { current = false; };
   }, [revision]);
 
-  const visible = utilities.filter(item => category === "ALL" || item.utility_type === category);
-  return <section className={styles.section} id="utilities">
-    <div className={styles.sectionHeader}><div><span className={styles.eyebrow}>DAILY ESSENTIALS</span><h2>Plan your day</h2><p>Check the latest published utility schedules.</p></div></div>
-    <div className={styles.filters} role="group" aria-label="Utility category">{filters.map(([key,label,Icon])=><button key={key} type="button" aria-pressed={category===key} className={category===key?styles.selected:""} onClick={()=>setCategory(key)}><Icon size={17}/>{label}</button>)}</div>
-    {loading ? <p role="status" className={styles.feedback}>Loading schedules…</p> : error ? <div role="alert" className={styles.feedback}>{error} <button type="button" onClick={()=>refresh(v=>v+1)}>Retry</button></div> : !visible.length ? <p className={styles.feedback}>No published schedules or services in this category.</p> : <div className={styles.utilityGrid}>{visible.map(item=><UtilityCard key={item.id} utility={item}/>)}</div>}
-  </section>;
+  const available = categories.filter(([key]) => utilities.some(item => item.utility_type === key));
+  const showFilters = !loading && !error && available.length > 1;
+  const selected = showFilters && available.some(([key]) => key === category) ? category : "ALL";
+  const visible = utilities.filter(item => selected === "ALL" || item.utility_type === selected);
+
+  return (
+    <section className={styles.section} id="utilities" aria-labelledby="utilities-title">
+      <div className={styles.sectionHeader}>
+        <h2 id="utilities-title">Utility schedules</h2>
+        {showFilters && (
+          <div className={styles.filters} role="group" aria-label="Utility category">
+            {[["ALL", "All"], ...available].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={selected === key}
+                className={selected === key ? styles.selected : undefined}
+                onClick={() => setCategory(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {loading ? (
+        <p role="status" className={styles.feedback}>Loading schedules…</p>
+      ) : error ? (
+        <div role="alert" className={styles.feedback}>
+          {error} <button type="button" onClick={() => refresh(value => value + 1)}>Retry</button>
+        </div>
+      ) : visible.length === 0 ? (
+        <p className={styles.feedback}>No utility schedules have been published yet.</p>
+      ) : (
+        <div className={styles.utilityGrid}>
+          {visible.map(item => <UtilityCard key={item.id} utility={item} compact />)}
+        </div>
+      )}
+    </section>
+  );
 }

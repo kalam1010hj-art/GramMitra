@@ -308,3 +308,18 @@
   .heading h3 { font-size: var(--gm-card-title); }
   .scheduleHeader { margin-top: 1rem; padding-top: .75rem; }
 }
+
+/* Compact presentation used only by the homepage. */
+.container.compact {
+  padding: clamp(.75rem, 2vw, 1rem);
+  border: 1px solid var(--gm-border);
+  border-radius: .9rem;
+  box-shadow: var(--gm-card-shadow);
+}
+
+.compact .utilityInfo { gap: .65rem; }
+.compact .icon { width: 2.375rem; height: 2.375rem; flex-basis: 2.375rem; border-radius: .6rem; }
+.compact .heading h3 { margin: 0; color: var(--gm-ink); font-size: var(--gm-card-title); }
+.compact .description { margin: .5rem 0 0; color: var(--gm-muted); }
+.compact .schedules { margin-block-start: .65rem; gap: .5rem; }
+.compact .emptySchedule { display: block; min-height: 0; padding: .55rem .7rem; text-align: start; color: var(--gm-muted); }
