@@ -3,7 +3,7 @@ import { ArrowRight, ClipboardList, Droplets, Landmark, Megaphone } from "lucide
 import styles from "../../modules/Home.module.css";
 
 const shortcuts = [
-  { Icon: Droplets, label: "Utility schedules", href: "#utilities", color: "water" },
+  { Icon: Droplets, label: "Service timings", href: "#utilities", color: "water" },
   { Icon: Landmark, label: "Schemes", to: "/schemes", color: "schemes" },
   { Icon: Megaphone, label: "Notices", to: "/notices", color: "notices" },
   { Icon: ClipboardList, label: "Track complaint", to: "/profile/grievances", color: "complaints" },

@@ -5,8 +5,8 @@
   width: 100%;
   min-width: 0;
   padding: 17px 18px;
-  background: #f7faf8;
-  border: 1px solid #e4ebe6;
+  background: var(--schedule-bg, #f7faf8);
+  border: 1px solid var(--schedule-border, #e4ebe6);
   border-radius: 12px;
 }
 
@@ -32,7 +32,7 @@
 }
 
 .time {
-  color: #173829;
+  color: var(--schedule-ink, #173829);
   font-size: 17px;
   font-weight: 750;
   line-height: 1.45;
@@ -41,7 +41,7 @@
 }
 
 .arrow {
-  color: #8ca197;
+  color: var(--schedule-arrow, #8ca197);
   flex: 0 0 auto;
 }
 
@@ -70,7 +70,7 @@
 
 .description {
   margin: 12px 0 0;
-  color: #5f7167;
+  color: var(--schedule-copy, #5f7167);
   font-size: 13px;
   line-height: 1.6;
   overflow-wrap: anywhere;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Clock3 } from "lucide-react";
 import getUtility from "../../services/utility";
 import UtilityCard from "../UtilityCard";
 import styles from "../../modules/Home.module.css";
@@ -9,6 +10,27 @@ const categories = [
   ["GARBAGE", "Garbage"],
   ["OTHER", "Other"],
 ];
+
+function ScheduleLoading() {
+  return (
+    <div role="status">
+      <span className={styles.visuallyHidden}>Loading service timings</span>
+      <div className={styles.utilityGrid} aria-hidden="true">
+        {[0, 1].map(index => (
+          <div className={styles.skeletonCard} key={index}>
+            <div className={styles.skeletonHeader}>
+              <span className={styles.skeletonIcon} />
+              <span className={styles.skeletonTitle} />
+            </div>
+            <div className={styles.skeletonRow}>
+              <span className={styles.skeletonTime} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function HomeUtilities() {
   const [utilities, setUtilities] = useState([]);
@@ -42,7 +64,10 @@ export default function HomeUtilities() {
   return (
     <section className={styles.section} id="utilities" aria-labelledby="utilities-title">
       <div className={styles.sectionHeader}>
-        <h2 id="utilities-title">Utility schedules</h2>
+        <div className={styles.sectionTitle}>
+          <span className={styles.sectionIcon}><Clock3 size={18} aria-hidden="true" /></span>
+          <h2 id="utilities-title">Service timings</h2>
+        </div>
         {showFilters && (
           <div className={styles.filters} role="group" aria-label="Utility category">
             {[["ALL", "All"], ...available].map(([key, label]) => (
@@ -60,7 +85,7 @@ export default function HomeUtilities() {
         )}
       </div>
       {loading ? (
-        <p role="status" className={styles.feedback}>Loading schedules…</p>
+        <ScheduleLoading />
       ) : error ? (
         <div role="alert" className={styles.feedback}>
           {error} <button type="button" onClick={() => refresh(value => value + 1)}>Retry</button>
